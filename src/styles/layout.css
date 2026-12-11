@@ -1,0 +1,132 @@
+/* ============ Estructura: panel de marca + formulario ============ */
+.shell { min-height: 100vh; min-height: 100dvh; background: var(--paper); }
+
+.shell-main { position: relative; background: var(--sand); }
+
+.sheet {
+  position: relative;
+  background: var(--paper);
+  border-radius: 24px 24px 0 0;
+  margin-top: -22px;
+  padding: 24px 20px 40px;
+  min-height: 60vh;
+}
+
+.form-col { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+/* Tablet */
+@media (min-width: 768px) {
+  .sheet { padding: 40px 48px 56px; }
+  .form-col { max-width: 720px; gap: 28px; }
+}
+
+/* Escritorio: 45 % / 55 % */
+@media (min-width: 1024px) {
+  .shell { display: grid; grid-template-columns: 45fr 55fr; }
+  .shell-main { background: var(--paper); }
+  .sheet { margin: 0; border-radius: 0; padding: 48px clamp(40px, 5vw, 72px) 64px; min-height: 100vh; }
+  .form-col { max-width: 640px; }
+}
+
+/* ============ Panel de marca ============ */
+.brand {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: #1C8A99;
+  height: 220px;
+  transition: height var(--t-med) var(--ease-out);
+}
+.shell[data-header='short'] .brand { height: 148px; }
+
+@media (min-width: 768px) {
+  .brand, .shell[data-header='short'] .brand { height: 320px; }
+}
+@media (min-width: 1024px) {
+  .brand, .shell[data-header='short'] .brand { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 640px; }
+}
+
+.brand-photo {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 62%;
+  animation: brand-drift 24s ease-in-out infinite alternate;
+  transform-origin: 60% 60%;
+}
+@keyframes brand-drift { from { transform: scale(1.02); } to { transform: scale(1.08) translateX(-1%); } }
+
+/* Overlay oscuro solo arriba y abajo para legibilidad */
+.brand-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(17, 36, 32, 0.6) 0%, rgba(17, 36, 32, 0.12) 30%, rgba(17, 36, 32, 0) 44%, rgba(17, 36, 32, 0.55) 66%, rgba(17, 36, 32, 0.9) 100%);
+}
+
+.brand-in {
+  position: relative; height: 100%;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 16px 20px 36px;
+}
+@media (min-width: 768px) { .brand-in { padding: 28px 48px 48px; } }
+@media (min-width: 1024px) { .brand-in { padding: 40px clamp(32px, 4vw, 56px) 44px; } }
+
+.brand-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.brand-logo {
+  display: inline-flex; align-items: center;
+  background: #fff;
+  border-radius: 14px;
+  padding: 6px 12px;
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+}
+.brand-logo img { height: 34px; width: auto; mix-blend-mode: multiply; }
+@media (min-width: 1024px) { .brand-logo { padding: 8px 16px; border-radius: 16px; } .brand-logo img { height: 52px; } }
+
+.brand-tag { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+
+.brand-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  background: var(--yellow); color: var(--ink);
+  font-size: 12px; font-weight: 800;
+}
+.brand-chip svg { width: 14px; height: 14px; }
+@media (min-width: 1024px) { .brand-chip { height: 32px; padding: 0 14px; font-size: 13px; } }
+
+.brand-title { font-size: 28px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; margin-top: 10px; text-wrap: balance; }
+.brand-title span { color: var(--yellow); }
+.brand-sub { font-size: 14px; font-weight: 600; margin-top: 6px; }
+.brand-text, .brand-foot, .brand-tag { display: none; }
+
+@media (min-width: 768px) {
+  .brand-title { font-size: 44px; }
+  .brand-sub { font-size: 18px; font-weight: 700; margin-top: 10px; }
+  .brand-tag { display: block; }
+}
+@media (min-width: 1024px) {
+  .brand-title { font-size: clamp(48px, 4.6vw, 64px); line-height: 0.98; letter-spacing: -0.035em; margin-top: 20px; }
+  .brand-sub { font-size: 22px; margin-top: 18px; }
+  .brand-text { display: block; font-size: 16px; line-height: 1.55; color: rgba(255, 255, 255, 0.92); max-width: 40ch; margin-top: 10px; }
+  .brand-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
+}
+
+/* Cabecera corta (móvil, pasos 2–5): solo marca y chip */
+@media (max-width: 767px) {
+  .shell[data-header='short'] .brand-title,
+  .shell[data-header='short'] .brand-sub,
+  .shell[data-header='short'] .brand-waves { display: none; }
+  .shell[data-header='short'] .brand-in { justify-content: flex-start; gap: 14px; }
+}
+
+.brand-waves { display: block; width: 100%; height: 22px; margin-top: 14px; overflow: hidden; }
+@media (min-width: 1024px) { .brand-waves { margin-top: 22px; height: 26px; } }
+.brand-waves g { animation: waves-flow 14s linear infinite; }
+.brand-waves g:nth-child(2) { animation-duration: 18s; }
+.brand-waves g:nth-child(3) { animation-duration: 22s; }
+@keyframes waves-flow { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+
+.brand-note { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.75); }
+
+/* ============ Página simple (estado / placeholders) ============ */
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--muted); min-height: 24px; }
+.top-bar--end { justify-content: flex-end; }

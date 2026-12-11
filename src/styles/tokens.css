@@ -1,0 +1,56 @@
+/*
+ * Tokens de diseño · MareApp
+ * Identidad confirmada: Rojo Cartagena #D71920 · Amarillo Caribe #FFD500 · Verde tropical #008C55 ·
+ * Arena cálida #FFF8E9 · Verde profundo #244B43.
+ * Roles según el brief: rojo = CTA y paso activo · amarillo = acentos y foco ·
+ * verde = estados correctos y confianza · arena/blanco = superficies · negro/verde profundo = texto.
+ */
+:root {
+  /* Marca */
+  --red: #D71920;          /* Rojo Cartagena · CTA principal, paso activo */
+  --red-hover: #B3141B;    /* hover del CTA */
+  --red-dark: #B3141B;     /* texto rojo sobre blanco (AA), errores */
+  --red-deep: #8E0F15;
+  --red-soft: #FFDAD5;     /* Alert / Soft Coral */
+  --red-tint: #FFF1EF;
+  --yellow: #FFD500;       /* Amarillo Caribe · acentos, anillo de foco (nunca texto sobre blanco) */
+  --yellow-soft: #FFF3BF;
+  --yellow-ink: #5C4A00;   /* texto sobre fondos amarillos claros */
+  --amber: #EB4A12;        /* Ámbar del logotipo · detalles cálidos puntuales */
+  --green: #008C55;        /* Verde tropical · estados correctos (fondos/iconos) */
+  --green-text: #007A4A;   /* verde para TEXTO (AA) */
+  --green-soft: #E4F3EA;
+  --mint: #9BF4D5;         /* Soft Mint Tint (uso puntual) */
+
+  /* Superficies y texto */
+  --sand: #FFF8E9;         /* Arena cálida · fondo */
+  --paper: #FFFDF8;        /* superficie del formulario */
+  --white: #FFFFFF;        /* campos */
+  --deep: #244B43;         /* Verde profundo · titulares */
+  --deep-ink: #1A3A33;
+  --ink: #242424;          /* Negro carbón · texto */
+  --muted: #5B5F5C;        /* texto secundario (AA) */
+  --line: #C9C0A8;         /* bordes de campos */
+  --line-2: #E3DCCB;
+  --line-3: #EFE8D8;
+  --disabled-bg: #ECE6D7;
+  --disabled-ink: #6E6A60;
+
+  /* Foco */
+  --focus-ring: 0 0 0 4px rgba(255, 213, 0, 0.6);
+
+  /* Tipografía */
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Forma */
+  --r-field: 12px;
+  --r-btn: 14px;
+  --r-card: 16px;
+  --h-field: 52px;
+  --h-btn: 54px;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 150ms;
+  --t-med: 250ms;
+}
