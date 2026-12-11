@@ -5,7 +5,9 @@ Aplicación web responsive (React 18 + TypeScript + Vite) con dos caminos:
 - **Vendedores:** registro en 5 pasos, carga del carnet, estado de la solicitud y (pendiente de backend) inicio de sesión y panel.
 - **Consumidores:** acceso libre, sin cuenta: escáner de códigos QR, mapa interactivo del Malecón y ficha pública de cada vendedor.
 
-Especificación: [`MaleconApp-registro-brief-claude-code.md`](MaleconApp-registro-brief-claude-code.md) · Decisiones abiertas: [`PENDIENTES.md`](PENDIENTES.md)
+Historial de cambios y decisiones: [`CHANGELOG.md`](CHANGELOG.md) · Decisiones abiertas: [`PENDIENTES.md`](PENDIENTES.md)
+
+Especificación del registro: [`MaleconApp-registro-brief-claude-code.md`](MaleconApp-registro-brief-claude-code.md)
 
 ## Ejecutar
 
