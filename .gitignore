@@ -4,3 +4,9 @@ test-results
 playwright-report
 *.local
 *.tsbuildinfo
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

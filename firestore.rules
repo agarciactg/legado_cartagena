@@ -1,0 +1,66 @@
+rules_version = '2';
+
+// Reglas de seguridad de MareApp.
+// Principio: el cliente solo puede escribir SU perfil y nunca campos que dependen
+// de una verificación (aprobación, verificación por Cámara de Comercio, etc.).
+// Esos campos solo los escribe un backend con privilegios (Admin SDK), que no
+// pasa por estas reglas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function esPropio(uid) {
+      return autenticado() && request.auth.uid == uid;
+    }
+
+    function perfilValido(d) {
+      return d.keys().hasOnly(['rol', 'nombre', 'correo', 'estadoRegistro', 'numeroSolicitud', 'creadoEn', 'actualizadoEn'])
+        && d.rol in ['vendedor', 'consumidor']
+        && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 120
+        // El correo del perfil solo puede ser el de la cuenta autenticada.
+        && (!('correo' in d) || d.correo == null || d.correo == request.auth.token.email)
+        // Estados que el propio vendedor puede declarar. "aprobado" no existe aquí.
+        && (!('estadoRegistro' in d) || d.estadoRegistro in ['incompleto', 'enviado'])
+        && (!('numeroSolicitud' in d) || (d.numeroSolicitud is string && d.numeroSolicitud.size() <= 40))
+        && d.actualizadoEn == request.time;
+    }
+
+    // Perfil de cada persona: rol (vendedor | consumidor) y avance del registro.
+    match /usuarios/{uid} {
+      allow read: if esPropio(uid);
+      allow create: if esPropio(uid)
+        && perfilValido(request.resource.data)
+        && request.resource.data.creadoEn == request.time;
+      allow update: if esPropio(uid)
+        && perfilValido(request.resource.data)
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        // El rol no cambia, salvo un consumidor que decide registrarse como vendedor.
+        && (request.resource.data.rol == resource.data.rol
+            || (resource.data.rol == 'consumidor' && request.resource.data.rol == 'vendedor'));
+      allow delete: if false;
+    }
+
+    // Última ubicación GPS enviada por el propio vendedor (preparación).
+    // Es privada: la publicación en el mapa la hará el backend cuando el vendedor esté aprobado.
+    match /ubicacionesVendedor/{uid} {
+      allow read: if esPropio(uid);
+      allow create, update: if esPropio(uid)
+        && get(/databases/$(database)/documents/usuarios/$(uid)).data.rol == 'vendedor'
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'precisionM', 'fuente', 'actualizadaEn'])
+        && request.resource.data.lat is number && request.resource.data.lat > 10.30 && request.resource.data.lat < 10.60
+        && request.resource.data.lng is number && request.resource.data.lng > -75.65 && request.resource.data.lng < -75.40
+        && request.resource.data.precisionM is number && request.resource.data.precisionM >= 0
+        && request.resource.data.fuente == 'gps'
+        && request.resource.data.actualizadaEn == request.time;
+      allow delete: if esPropio(uid);
+    }
+
+    // Todo lo demás está cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
