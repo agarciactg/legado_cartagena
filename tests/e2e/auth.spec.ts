@@ -37,7 +37,7 @@ async function crearConsumidorConCorreo(page: Page, nombre: string, correo: stri
   await page.locator('#confirmarPassword').fill(PASSWORD);
   await page.locator('#aceptaDatos').check();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page.getByRole('heading', { name: 'Explora el Malecón' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explora Cartagena' })).toBeVisible();
 }
 
 async function cerrarSesion(page: Page) {
@@ -71,7 +71,7 @@ test('consumidor: crea cuenta con correo, cierra sesión y vuelve a entrar; sin 
   await expect(page.getByText('El correo o la contraseña no son correctos.')).toBeVisible();
   await page.locator('#password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();
-  await expect(page.getByRole('heading', { name: 'Explora el Malecón' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explora Cartagena' })).toBeVisible();
   await cerrarSesion(page);
 
   // El mismo correo no puede crear una segunda cuenta.
@@ -108,7 +108,7 @@ test('consumidor con Google: solo pide lo que falta y puede agregar contraseña'
   await expect(page.getByText('Debes aceptar los términos y el tratamiento de datos')).toBeVisible();
   await page.locator('#acepta').check();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByRole('heading', { name: 'Explora el Malecón' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explora Cartagena' })).toBeVisible();
 
   await page.goto('/cuenta');
   await expect(page.locator('.acct-method', { hasText: 'Google' }).getByText('Vinculado')).toBeVisible();
@@ -135,7 +135,7 @@ test('mismo correo con Google: entra a la MISMA cuenta, sin duplicarla', async (
   await page.goto('/iniciar-sesion');
   await accederConProveedor(page, 'Continuar con Google', { email: correo, nombre: 'Carlos R.' });
   // Sin pasar por "completar perfil": es la misma cuenta y conserva su perfil de consumidor.
-  await expect(page.getByRole('heading', { name: 'Explora el Malecón' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explora Cartagena' })).toBeVisible();
   await page.goto('/cuenta');
   await expect(page.getByText('Cuenta de consumidor')).toBeVisible();
   await expect(page.getByText('Hola, Carlos Ruiz.', { exact: false })).toBeVisible();
@@ -149,7 +149,7 @@ test('vendedor con Microsoft: el acceso no sustituye el registro comercial; GPS 
   await accederConProveedor(page, 'Registrarme con Microsoft', { email: correo, nombre: 'Rosa Julio' });
 
   await expect(page.getByRole('heading', { name: 'Completa tu perfil' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Vendo en el Malecón/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /Vendo en Cartagena/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Continuar al registro' }).click();
 
   // Paso 1 con lo que entregó el proveedor y sin contraseña.

@@ -43,8 +43,8 @@ test('flujo completo de registro', async ({ page }) => {
 
   // Paso 3: el mapa y el selector están sincronizados
   await expect(page.getByRole('heading', { name: '¿Dónde trabajas?' })).toBeVisible();
-  await page.getByRole('button', { name: /Zona centro/ }).click();
-  await expect(page.locator('#sector')).toHaveValue('zona-centro');
+  await page.getByRole('button', { name: /Centro histórico/ }).click();
+  await expect(page.locator('#sector')).toHaveValue('centro-historico');
   await page.locator('#ubicacionPuesto').fill('Frente a la tercera banca');
   await page.getByRole('button', { name: 'Carrito' }).click();
   await expect(continuar).toBeEnabled();
@@ -110,7 +110,7 @@ test('"No tengo carnet" permite continuar hacia revisión manual', async ({ page
   await page.locator('#descripcion').fill('Mochilas y sombreros vueltiaos.');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.locator('#sector').selectOption('no-seguro');
-  await page.locator('#ubicacionPuesto').fill('Recorro todo el Malecón');
+  await page.locator('#ubicacionPuesto').fill('Recorro el Malecón y Bocagrande');
   await page.getByRole('button', { name: 'A pie o con canasta' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
 

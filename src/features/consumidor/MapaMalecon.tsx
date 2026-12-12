@@ -1,6 +1,6 @@
 /**
- * Mapa interactivo del Malecón con los vendedores publicados.
- * - Con VITE_GOOGLE_MAPS_API_KEY: Google Maps real centrado en el Malecón del Mar.
+ * Mapa interactivo de Cartagena con los vendedores publicados.
+ * - Con VITE_GOOGLE_MAPS_API_KEY: Google Maps real centrado en Cartagena.
  * - Sin clave (o si la clave falla): mapa ilustrativo, identificado como tal.
  * Ubicaciones: DECLARADAS por cada vendedor (en la capa demo, puntos ficticios).
  * La publicación de posiciones GPS de vendedores aprobados queda preparada.
@@ -56,7 +56,7 @@ export function MapaMalecon() {
     <div className="c-page pane-anim">
       <header className="c-head">
         <p className="eyebrow">Mapa</p>
-        <h1 className="h1">Vendedores en el Malecón</h1>
+        <h1 className="h1">Vendedores en Cartagena</h1>
         <p className="lead">Toca un marcador para ver el negocio. Los verificados por la Cámara de Comercio llevan sello verde; los que están en trámite, reloj amarillo.</p>
       </header>
 
@@ -100,12 +100,12 @@ export function MapaMalecon() {
           {usarGoogle ? (
             <p className="map-caption-out">
               <Icon name="info" width={16} height={16} />
-              {hayDemo ? 'Los marcadores DEMO son ejemplos ficticios en puntos aproximados del Malecón (Av. Santander). ' : ''}
+              {hayDemo ? 'Los marcadores DEMO son ejemplos ficticios ubicados junto a lugares públicos de Cartagena. ' : ''}
               Ubicaciones declaradas por cada vendedor; aún no se actualizan por GPS. Tu ubicación solo se usa si pulsas «Usar mi ubicación» y no se guarda.
             </p>
           ) : (
             <>
-              <p className="map-swipe-hint"><Icon name="arrowRight" width={14} height={14} /> Desliza para recorrer todo el Malecón</p>
+              <p className="map-swipe-hint"><Icon name="arrowRight" width={14} height={14} /> Desliza para recorrer la costa</p>
               <p className="map-caption-out">
                 <Icon name="info" width={16} height={16} />
                 Mapa ilustrativo. Ubicaciones aproximadas que declara cada vendedor; aún no se actualizan por GPS. No usamos tu ubicación.

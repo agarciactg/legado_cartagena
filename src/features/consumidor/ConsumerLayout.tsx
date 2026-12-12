@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { usandoServiciosSimulados } from '@/services';
 import { useSession } from '@/features/auth/session';
 import { AvisoNavegacion } from '@/features/auth/AuthNotices';
+import { EvaChat } from '@/features/eva/EvaChat';
 
 export function ConsumerLayout() {
   const { sesion } = useSession();
@@ -31,7 +32,7 @@ export function ConsumerLayout() {
             ) : (
               <Link to="/iniciar-sesion?volver=/explorar" className="c-account"><Icon name="login" /><span>Entrar</span></Link>
             )}
-            <Link to="/vendedores" className="c-seller-link">¿Vendes en el Malecón?</Link>
+            <Link to="/vendedores" className="c-seller-link">¿Vendes en Cartagena?</Link>
           </div>
         </div>
       </header>
@@ -46,6 +47,7 @@ export function ConsumerLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <EvaChat variante="flotante" />
     </div>
   );
 }

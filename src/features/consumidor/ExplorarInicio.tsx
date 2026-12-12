@@ -6,7 +6,7 @@ export function ExplorarInicio() {
     <div className="c-page pane-anim">
       <header className="c-head">
         <p className="eyebrow">Consumidores · Acceso libre</p>
-        <h1 className="h1">Explora el Malecón</h1>
+        <h1 className="h1">Explora Cartagena</h1>
         <p className="lead">Sin cuenta y sin registro. Elige cómo quieres conocer a los vendedores.</p>
       </header>
 
@@ -19,7 +19,7 @@ export function ExplorarInicio() {
         </Link>
         <Link to="/explorar/mapa" className="c-option c-option--map">
           <span className="c-option-ico"><Icon name="map" /></span>
-          <span className="c-option-t">Mapa del Malecón</span>
+          <span className="c-option-t">Mapa de Cartagena</span>
           <span className="c-option-d">Ubica los puestos por zona y distingue los verificados de los que están en trámite.</span>
           <span className="c-option-go">Ver mapa <Icon name="arrowRight" /></span>
         </Link>

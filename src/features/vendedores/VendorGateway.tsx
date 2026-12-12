@@ -22,7 +22,7 @@ export function VendorGateway() {
   return (
     <div className="pane pane-anim">
       <header>
-        <p className="eyebrow">Vendedores del Malecón del Mar</p>
+        <p className="eyebrow">Vendedores de Cartagena</p>
         <h1 className="h1">Haz visible tu negocio</h1>
         <p className="lead">Regístrate para aparecer en el mapa y tener tu código QR una vez verificado. Si ya tienes cuenta, inicia sesión.</p>
       </header>

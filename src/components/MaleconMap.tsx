@@ -1,5 +1,5 @@
 /**
- * Mapa ILUSTRATIVO del Malecón del Mar para consumidores.
+ * Mapa ILUSTRATIVO de la costa de Cartagena para consumidores (respaldo sin Google Maps).
  * Los marcadores usan posiciones relativas (porcentaje). Al integrar un mapa real
  * (p. ej. con lat/lng y GPS autorizado) este componente se sustituye manteniendo
  * la misma interfaz: `marcadores`, `seleccionado` y `onSelect`.
@@ -23,9 +23,11 @@ interface MaleconMapProps {
 }
 
 const ZONAS = [
-  { label: 'Zona norte', x: 24, y: 26 },
-  { label: 'Zona centro', x: 52, y: 30 },
-  { label: 'Zona sur', x: 80, y: 24 },
+  { label: 'Bocagrande', x: 13, y: 70 },
+  { label: 'Centro', x: 31, y: 32 },
+  { label: 'Getsemaní', x: 46, y: 72 },
+  { label: 'Malecón del Mar', x: 67, y: 30 },
+  { label: 'La Boquilla', x: 87, y: 26 },
 ];
 
 export function MaleconMap({ marcadores, seleccionado, onSelect }: MaleconMapProps) {
@@ -42,7 +44,7 @@ export function MaleconMap({ marcadores, seleccionado, onSelect }: MaleconMapPro
 
   return (
     <div className="cmap-scroll" ref={scrollRef}>
-    <div className="cmap" role="group" aria-label="Mapa ilustrativo del Malecón del Mar con vendedores">
+    <div className="cmap" role="group" aria-label="Mapa ilustrativo de Cartagena con vendedores">
       <svg viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="cmap-sea" x1="0" y1="0" x2="0" y2="1">

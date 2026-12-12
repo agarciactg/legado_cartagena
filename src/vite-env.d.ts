@@ -13,6 +13,8 @@ interface ImportMetaEnv {
   /* Google Maps JavaScript API (clave de navegador restringida por dominio). */
   readonly VITE_GOOGLE_MAPS_API_KEY?: string;
   readonly VITE_GOOGLE_MAPS_MAP_ID?: string;
+  /* Eva: URL pública de la función de servidor (la clave de la IA vive en el servidor). */
+  readonly VITE_EVA_API_URL?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

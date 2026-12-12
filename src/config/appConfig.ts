@@ -12,8 +12,9 @@ const env = import.meta.env;
 export const appConfig = {
   /** Nombre provisional del producto (coincide con el logotipo aprobado). */
   appName: 'MareApp',
-  lugar: 'Malecón del Mar',
-  ciudad: 'Cartagena',
+  /** Alcance: toda Cartagena (el Malecón del Mar es una de sus zonas). */
+  lugar: 'Cartagena',
+  ciudad: 'Cartagena de Indias',
   eslogan: 'Cartagena se mueve contigo.',
 
   marca: {
@@ -21,7 +22,7 @@ export const appConfig = {
     logoEmblema,
     /** Ilustración provisional. Sustituir por una foto real del Malecón (ver PENDIENTES.md). */
     imagenMalecon,
-    imagenMaleconAlt: 'Ilustración del Malecón del Mar de Cartagena al atardecer',
+    imagenMaleconAlt: 'Ilustración de la costa de Cartagena al atardecer',
     imagenEsProvisional: true,
   },
 
@@ -72,21 +73,32 @@ export const appConfig = {
   },
 
   /**
-   * Mapa del Malecón del Mar (Google Maps).
-   * El Gran Malecón del Mar recorre la Avenida Santander, desde Las Tenazas hacia
-   * Marbella, Crespo y La Boquilla. Centro y límites APROXIMADOS (referencias de
-   * OpenStreetMap: Playas de Las Tenazas 10.4333,-75.5429 · Marbella 10.4368,-75.5356 ·
-   * Crespo 10.4459,-75.5186). Ajustar cuando exista el trazado oficial.
+   * Mapa de Cartagena (Google Maps): de Bocagrande y el Centro histórico al Malecón
+   * del Mar (Av. Santander: Las Tenazas → Marbella → Crespo → La Boquilla).
+   * Referencias de OpenStreetMap: Playa de Bocagrande 10.3993,-75.5597 · Plaza de
+   * Santo Domingo 10.4243,-75.5520 · Castillo San Felipe 10.4227,-75.5394 ·
+   * Playas de Las Tenazas 10.4333,-75.5429 · Crespo 10.4459,-75.5186.
    */
   mapa: {
     apiKey: env.VITE_GOOGLE_MAPS_API_KEY ?? '',
     /** Sin Map ID propio se usa el de demostración de Google (válido solo para desarrollo). */
     mapId: env.VITE_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID',
-    centro: { lat: 10.4392, lng: -75.5318 },
-    zoom: 15,
+    centro: { lat: 10.4215, lng: -75.5450 },
+    zoom: 14,
     zoomMin: 12,
     /** El mapa no se deja arrastrar fuera de Cartagena. */
     limites: { north: 10.53, south: 10.36, east: -75.44, west: -75.6 },
+  },
+
+  /**
+   * Eva: asistente de preguntas sobre Cartagena. La app solo conoce la URL de la función
+   * de servidor (functions/src/index.ts); la clave de la API de IA vive allí, nunca aquí.
+   * Sin URL, el chat muestra que Eva aún no está conectada.
+   */
+  eva: {
+    apiUrl: env.VITE_EVA_API_URL ?? '',
+    /** Texto del homenaje. PENDIENTE: confirmar la referencia y el permiso para citar a una persona real (PENDIENTES.md). */
+    homenaje: 'Su nombre es un homenaje a las palenqueras de Cartagena.',
   },
 
   /** Servicios simulados mientras no exista backend. */

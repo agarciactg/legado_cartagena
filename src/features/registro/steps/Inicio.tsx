@@ -24,10 +24,10 @@ export function Inicio() {
   return (
     <div className="pane pane-anim">
       <header>
-        <p className="eyebrow">Vendedores del Malecón del Mar</p>
+        <p className="eyebrow">Vendedores de Cartagena</p>
         <h1 className="h1">Crea tu registro de vendedor</h1>
         <p className="lead">
-          Regístrate para que tu negocio haga parte de la comunidad del Malecón. Te tomará unos minutos y, al final, una persona
+          Regístrate para que tu negocio haga parte de la comunidad de vendedores de Cartagena. Te tomará unos minutos y, al final, una persona
           revisará tu solicitud.
         </p>
       </header>

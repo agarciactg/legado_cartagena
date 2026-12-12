@@ -7,9 +7,60 @@ Formato: cada entrada indica la fecha, el commit, qué cambió, las decisiones t
 
 ---
 
+## [0.4.0] · 2026-12-11 · Cartagena, portada de una pantalla con palenquera y chat Eva
+
+**Commit:** pendiente.
+
+### Cambiado
+- **Alcance: de Malecón del Mar a toda Cartagena.** El Malecón queda como una zona más.
+  - Textos de la app: Home, explorar, mapa, registro, acceso y panel.
+  - Zonas de ejemplo en `catalogs.ts`: Bocagrande, Centro histórico, Getsemaní, Malecón del Mar, La Boquilla, "Otra zona" y "No estoy seguro".
+  - Mapa centrado en Cartagena (10.4215, -75.5450; zoom 14).
+  - Los 6 vendedores de **demostración** (todos pendientes y marcados "Ejemplo ficticio") se reubicaron junto a lugares públicos tomados de OpenStreetMap (Plaza de Santo Domingo, Plaza de la Trinidad, playa de Bocagrande, Av. Santander).
+- **Home de una sola pantalla** (sin scroll en 390×844, 1440×900 ni 360×640):
+  - Ilustración y dos caminos: «Soy vendedor» y «Soy consumidor».
+  - Entrada a Eva y enlaces legales.
+  - Se retiraron las secciones largas: marquesina, funcionalidades, pasos y confianza. Esa información sigue en `/vendedores` y `/explorar`.
+  - Se eliminó el hook `useReveal`, que ya no se usaba.
+- `appConfig.ciudad` = "Cartagena de Indias".
+
+### Añadido
+- **Palenquera animada** (`src/components/Palenquera.tsx`):
+  - Ilustración original en SVG, en estilo plano con la paleta de marca: pollera de vuelos, blusa con vuelos, pañoleta y ponchera de frutas.
+  - Escena de Cartagena sin edificios: mar, sol, isla, palmeras, velero y aves.
+  - Animación solo con CSS (balanceo, falda, carga, parpadeo, olas y palmeras). Se detiene con `prefers-reduced-motion`.
+- **Eva, chat sobre Cartagena:**
+  - Interfaz (`src/features/eva/EvaChat.tsx`): diálogo accesible, respuesta en streaming, sugerencias, reintento y estado honesto «aún no está conectada». Aparece en la Home y como botón flotante en `/explorar`.
+  - Cliente (`src/services/eva.ts`). La conversación no se guarda en el navegador.
+  - **Función de servidor** `functions/` (Firebase Functions v2, Node 22): proxy hacia Claude (`claude-opus-5-5`, esfuerzo `low`, respaldo del servidor ante rechazos activado).
+    - La clave es un secreto de Functions y nunca llega al frontend.
+    - Valida el historial, limita la frecuencia por IP y solo acepta los orígenes permitidos.
+    - Los registros guardan solo el tipo de error, nunca la conversación.
+  - Emulador de Functions incluido en `npm run emulators`. Scripts nuevos: `functions:install` y `functions:build`.
+- Variables: `VITE_EVA_API_URL` (pública), `functions/.env` → `EVA_ORIGENES` y el secreto `ANTHROPIC_API_KEY` (ver README → Eva).
+
+### Decisiones
+- **No se integró el endpoint de Chatbase de Visit Cartagena** (`test_chatbase.py`). Ese script usa el chatbot y la cuota de otra organización falsificando los encabezados `Origin` y `Referer`. Eva usa un servicio propio y cambiable: un bot propio, por ejemplo en Chatbase, se conecta cambiando solo la función de servidor.
+- El texto público de Eva rinde homenaje a las palenqueras sin nombrar a una persona real hasta confirmar la referencia y el permiso (PENDIENTES #30).
+- Eva no inventa precios exactos ni afirma estados de verificación: remite al mapa y al QR.
+
+### Pruebas
+- Vitest **55/55**: incluye el protocolo de la función (validación, orígenes y frecuencia), el cliente NDJSON y el widget (streaming, error sin respuesta parcial, reintento, no configurada, foco y Escape).
+- Playwright **32 pruebas en 390 y 1440 px**: incluye la Home sin scroll, el chat con servidor **simulado solo dentro de la prueba** y axe sin fallos graves.
+  - Primera pasada: 31 de 32 en verde. Falló una prueba de autenticación ya existente porque axe midió el contraste del botón de Facebook a mitad de una transición. Al repetirla 2 veces, pasó.
+- La función se probó en el emulador sin credenciales de IA:
+  - origen ajeno → 403;
+  - preflight → 204;
+  - historial inválido → 400;
+  - GET → 405;
+  - pregunta válida sin clave → 503 `no-configurada`.
+- `tsc` (app y funciones) y `vite build` en verde.
+
+---
+
 ## [0.3.0] · 2026-12-11 · Autenticación social, cuentas vinculadas y Google Maps
 
-**Commit:** parcial en `35b3331` (configuración y servicios); el resto, pendiente de commit.
+**Commit:** `35b3331` (configuración y servicios) y `dbef521` (resto).
 
 ### Añadido
 - **Autenticación real con Firebase Authentication** (SDK oficial `firebase` 13, cargado bajo demanda):
