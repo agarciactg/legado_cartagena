@@ -52,9 +52,13 @@ export interface Sector extends Opcion {
 export const SECTOR_NO_SEGURO = 'no-seguro';
 
 export const sectores: Sector[] = [
-  { value: 'zona-norte', label: 'Zona norte (ejemplo)', mapa: { x: 24, y: 40 } },
-  { value: 'zona-centro', label: 'Zona centro (ejemplo)', mapa: { x: 52, y: 52 } },
-  { value: 'zona-sur', label: 'Zona sur (ejemplo)', mapa: { x: 79, y: 38 } },
+  // Zonas de Cartagena de EJEMPLO (lista oficial pendiente, ver PENDIENTES #5). Posiciones en el mapa ilustrativo.
+  { value: 'bocagrande', label: 'Bocagrande (ejemplo)', mapa: { x: 13, y: 58 } },
+  { value: 'centro-historico', label: 'Centro histórico (ejemplo)', mapa: { x: 31, y: 46 } },
+  { value: 'getsemani', label: 'Getsemaní (ejemplo)', mapa: { x: 46, y: 60 } },
+  { value: 'malecon-del-mar', label: 'Malecón del Mar (ejemplo)', mapa: { x: 67, y: 42 } },
+  { value: 'la-boquilla', label: 'La Boquilla (ejemplo)', mapa: { x: 87, y: 38 } },
+  { value: 'otra-zona', label: 'Otra zona de Cartagena' },
   { value: SECTOR_NO_SEGURO, label: 'No estoy seguro' },
 ];
 

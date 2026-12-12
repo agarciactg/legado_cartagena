@@ -1,0 +1,70 @@
+/* ============ Eva: entrada, botón flotante y panel de chat ============ */
+.eva-avatar { display: block; border-radius: 50%; }
+
+.eva-entry { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 8px 14px 8px 8px; min-height: 56px; border-radius: 16px; background: #fff; border: 1.5px solid var(--line-2); color: var(--deep); font: inherit; text-align: left; cursor: pointer; transition: border-color var(--t-fast), box-shadow var(--t-fast), transform .18s var(--ease-out); animation: step-in .6s var(--ease-out) .28s both; }
+.eva-entry:hover { border-color: var(--deep); box-shadow: 0 10px 22px -16px rgba(36,75,67,.6); }
+.eva-entry:active { transform: scale(.99); }
+.eva-entry .eva-avatar { width: 40px; height: 40px; flex: none; }
+.eva-entry-body { display: flex; flex-direction: column; min-width: 0; }
+.eva-entry-title { font-weight: 800; font-size: 15.5px; line-height: 1.2; }
+.eva-entry-text { font-size: 13px; color: var(--muted); line-height: 1.3; }
+@media (min-width: 960px) { .eva-entry { margin-top: 12px; min-height: 62px; } .eva-entry .eva-avatar { width: 44px; height: 44px; } }
+
+.eva-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px; border-radius: 999px; border: 0; background: var(--deep); color: #fff; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 14px 30px -12px rgba(26,58,51,.7); transition: transform .18s var(--ease-out), background-color var(--t-fast); }
+.eva-fab:hover { background: var(--deep-ink); transform: translateY(-2px); }
+.eva-fab .eva-avatar { width: 44px; height: 44px; flex: none; }
+.eva-fab-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 640px) {
+  .eva-fab { right: 24px; bottom: 24px; padding-right: 18px; }
+  .eva-fab-text { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+.consumer .site-footer-in { padding-bottom: 88px; }
+
+/* Panel */
+.eva-capa { position: fixed; inset: 0; z-index: 100; background: rgba(26,58,51,.45); display: flex; align-items: flex-end; justify-content: center; animation: eva-fondo .2s ease-out both; }
+@media (min-width: 640px) { .eva-capa { align-items: flex-end; justify-content: flex-end; padding: 24px; } }
+.eva-panel { width: 100%; height: min(100%, 100dvh); max-height: 100dvh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); animation: eva-entrar .25s var(--ease-out) both; }
+@media (min-width: 640px) { .eva-panel { width: 400px; height: min(640px, calc(100dvh - 48px)); border-radius: 24px; overflow: hidden; } }
+@keyframes eva-fondo { from { opacity: 0; } }
+@keyframes eva-entrar { from { opacity: 0; transform: translateY(16px); } }
+
+.eva-head { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; background: var(--deep); color: #fff; border-bottom: 4px solid var(--yellow); }
+.eva-head .eva-avatar { width: 44px; height: 44px; flex: none; }
+.eva-head-text { flex: 1; min-width: 0; }
+.eva-head h2 { font-size: 18px; font-weight: 800; line-height: 1.1; }
+.eva-head p { font-size: 13px; color: rgba(255,255,255,.85); }
+.eva-cerrar { width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.eva-cerrar:hover { background: rgba(255,255,255,.2); }
+.eva-cerrar svg { width: 22px; height: 22px; }
+
+.eva-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.eva-msg { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.5; }
+.eva-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.eva-msg--eva { align-self: flex-start; background: #fff; border: 1px solid var(--line-3); border-bottom-left-radius: 6px; }
+.eva-msg--usuario { align-self: flex-end; background: var(--deep); color: #fff; border-bottom-right-radius: 6px; }
+.eva-homenaje { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.eva-escribiendo { display: inline-flex; gap: 5px; padding: 14px 16px; }
+.eva-escribiendo i { width: 8px; height: 8px; border-radius: 50%; background: var(--deep); opacity: .35; animation: eva-punto 1.1s ease-in-out infinite; }
+.eva-escribiendo i:nth-child(2) { animation-delay: .15s; }
+.eva-escribiendo i:nth-child(3) { animation-delay: .3s; }
+@keyframes eva-punto { 50% { opacity: 1; transform: translateY(-3px); } }
+.eva-nota { font-size: 13px; color: var(--muted); }
+.eva-aviso { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--yellow-soft); color: var(--yellow-ink); font-size: 14px; font-weight: 600; line-height: 1.45; }
+.eva-aviso svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.eva-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 14px; background: var(--red-tint); border: 1px solid var(--red-soft); color: var(--red-deep); font-size: 14px; font-weight: 600; }
+.eva-reintentar { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--red-dark); background: #fff; color: var(--red-dark); font: inherit; font-weight: 800; cursor: pointer; }
+.eva-reintentar svg { width: 16px; height: 16px; }
+
+.eva-sugerencias { display: flex; gap: 8px; padding: 0 16px 10px; overflow-x: auto; scrollbar-width: none; }
+.eva-sugerencias button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line-2); background: #fff; color: var(--deep); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.eva-sugerencias button:hover { border-color: var(--deep); }
+
+.eva-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 6px; border-top: 1px solid var(--line-3); background: #fff; }
+.eva-form textarea { flex: 1; min-height: 48px; max-height: 120px; resize: none; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.35; field-sizing: content; }
+.eva-form textarea:focus { outline: none; border-color: var(--deep); box-shadow: var(--focus-ring); }
+.eva-form textarea:disabled { background: var(--disabled-bg); color: var(--disabled-ink); }
+.eva-enviar { width: 48px; height: 48px; flex: none; border-radius: 14px; border: 0; background: var(--red); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.eva-enviar:hover:not(:disabled) { background: var(--red-hover); }
+.eva-enviar:disabled { background: var(--disabled-bg); color: var(--disabled-ink); cursor: not-allowed; }
+.eva-enviar svg { width: 22px; height: 22px; }
+.eva-legal { padding: 4px 14px calc(10px + env(safe-area-inset-bottom)); background: #fff; font-size: 11.5px; line-height: 1.4; color: var(--muted); }

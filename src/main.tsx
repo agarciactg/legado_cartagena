@@ -9,6 +9,7 @@ import './styles/registro.css';
 import './styles/home.css';
 import './styles/consumidor.css';
 import './styles/auth.css';
+import './styles/eva.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

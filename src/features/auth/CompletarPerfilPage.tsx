@@ -17,8 +17,8 @@ import { AvisoAccesoView } from './AuthNotices';
 import { nombreSchema } from './schemas';
 
 const TIPOS = [
-  { value: 'consumidor', label: 'Quiero comprar', descripcion: 'Explora vendedores del Malecón.', icon: 'bag' as const },
-  { value: 'vendedor', label: 'Vendo en el Malecón', descripcion: 'Registra tu negocio (5 pasos).', icon: 'store' as const },
+  { value: 'consumidor', label: 'Quiero comprar', descripcion: 'Encuentra vendedores en Cartagena.', icon: 'bag' as const },
+  { value: 'vendedor', label: 'Vendo en Cartagena', descripcion: 'Registra tu negocio (5 pasos).', icon: 'store' as const },
 ];
 
 export function CompletarPerfilPage() {

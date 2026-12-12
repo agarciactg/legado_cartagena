@@ -8,7 +8,7 @@ Decisiones que **no** se tomaron en el código. Cada punto está aislado en conf
 | 2 | ¿Todos los vendedores tienen carnet? Orientación para quien no lo tiene | `PasoCarnet.tsx`, `PlaceholderPage` (`/ayuda`) | Opción "No tengo carnet" → revisión manual. Canales de orientación "por definir". |
 | 3 | Edad mínima para registrarse | `appConfig.registro.edadMinima` | `null` (se muestra "Por confirmar"). |
 | 4 | Tipos de documento aceptados | `catalogs.ts → tiposDocumento` | Lista de ejemplo. |
-| 5 | Sectores oficiales del Malecón del Mar | `catalogs.ts → sectores` | 3 zonas de ejemplo + "No estoy seguro". |
+| 5 | Zonas oficiales de Cartagena donde opera la app | `catalogs.ts → sectores` | 5 zonas de ejemplo (Bocagrande, Centro histórico, Getsemaní, Malecón del Mar, La Boquilla) + "Otra zona" + "No estoy seguro" (0.4.0). |
 | 6 | Formatos y tamaño máximo de archivo | `appConfig.documentos` | JPG/PNG, 8 MB (provisional). |
 | 7 | Tiempos de respuesta de la revisión | `appConfig.registro.tiempoRespuesta` | "por definir". |
 | 8 | Términos y condiciones, y política de tratamiento de datos | `app/PlaceholderPage.tsx` | `[Texto legal por definir]`. |
@@ -43,7 +43,7 @@ Decisiones que **no** se tomaron en el código. Cada punto está aislado en conf
 | 13 | ¿Se muestran públicamente los vendedores con verificación pendiente? | `MapaMalecon.tsx` (filtro) | Se muestran, diferenciados con insignia amarilla "Verificación pendiente". |
 | 14 | Formato oficial del código QR y su emisión al vendedor | `appConfig.qr` | Provisional: `mareapp:vendedor:MAV-0001`, URL `…/v/MAV-0001` o el código solo. |
 | 15 | Ubicación en tiempo real (GPS) y mecanismo autorizado para publicarla | `services/ubicacion.ts`, `ubicacionesVendedor/{uid}` | **Preparado (0.3.0):** el vendedor comparte su posición al pulsar un botón y queda privada. Falta el backend que publique la posición de vendedores **aprobados** en el directorio. El consumidor puede usar su ubicación solo al pulsar «Usar mi ubicación» (no se guarda). |
-| 16 | Mapa real (cartografía, lat/lng) | `features/consumidor/MapaGoogle.tsx`, `appConfig.mapa` | **Resuelto (0.3.0):** Google Maps con `VITE_GOOGLE_MAPS_API_KEY`. Falta: Map ID propio (hoy `DEMO_MAP_ID`) y el trazado oficial del Malecón para ajustar el centro y los límites (hoy aproximados con OpenStreetMap). |
+| 16 | Mapa real (cartografía, lat/lng) | `features/consumidor/MapaGoogle.tsx`, `appConfig.mapa` | **Resuelto (0.3.0):** Google Maps con `VITE_GOOGLE_MAPS_API_KEY`. Falta: Map ID propio (hoy `DEMO_MAP_ID`) y las zonas oficiales de Cartagena para ajustar el centro y los límites (hoy aproximados con OpenStreetMap). |
 | 17 | Panel comercial del vendedor | `features/vendedores/VendorPanel.tsx` | La autenticación ya es real (0.3.0). El panel muestra el estado del registro y la ubicación GPS; la gestión de productos y QR sigue pendiente. |
 | 18 | Fotografías reales del Malecón | `appConfig.marca.imagenMalecon` | Ilustración provisional (sin edificios). |
 | 19 | Publicación de productos por el vendedor | campo `productos` del vendedor | Solo lectura; el marketplace no está desarrollado. |
@@ -62,3 +62,16 @@ Decisiones que **no** se tomaron en el código. Cada punto está aislado en conf
 | 27 | Restricciones de la clave de Google Maps | Google Cloud Console → Credenciales | Restringir por dominio (HTTP referrers) y solo a "Maps JavaScript API". |
 | 28 | Tamaño del SDK de Firebase (≈ 580 KB, 174 KB gzip) | `vite.config.ts` | Se descarga aparte y solo con autenticación configurada. Evaluar si conviene separar Firestore de Auth. |
 | 29 | Texto legal del consentimiento de consumidores | `CrearCuentaPage`, `CompletarPerfilPage` | Casilla de términos y datos enlazada a páginas con contenido "por definir" (#8). |
+
+## Cartagena, portada y Eva (fase 4)
+
+| # | Pendiente | Dónde se configura | Estado actual |
+|---|---|---|---|
+| 30 | Confirmar la referencia a **Eva Echenique** y el permiso para usar su nombre públicamente | `appConfig.eva.homenaje`, `functions/src/prompt.ts` | El texto público dice "homenaje a las palenqueras de Cartagena" sin nombrar a una persona real. Antes de citarla, confirmar los datos y el permiso de ella o de su familia. |
+| 31 | Proyecto de Firebase con plan Blaze y secreto `ANTHROPIC_API_KEY` | `firebase functions:secrets:set`, `VITE_EVA_API_URL` | Probado con el emulador; sin desplegar. Sin URL, el chat muestra «Eva aún no está conectada». |
+| 32 | Fuente de precios de referencia (si se quieren cifras) | `functions/src/prompt.ts` (o una herramienta con datos) | Eva no tiene precios verificados: da orientaciones aproximadas y pide confirmar con el vendedor. |
+| 33 | App Check y límite de frecuencia compartido | Firebase App Check, Firestore/Redis | El límite actual (20 preguntas cada 10 min por IP) es por instancia y en memoria. El control de orígenes (CORS) solo frena a los navegadores. |
+| 34 | Presupuesto y límite de gasto de Eva | Claude Console → Límites | Sin definir. `maxInstances: 5` y respuestas de máximo 2048 tokens. |
+| 35 | Revisión de la ilustración de la palenquera con personas de la comunidad palenquera | `src/components/Palenquera.tsx` | Ilustración original en estilo plano. Validar que la representación sea respetuosa (vestido, ponchera, rasgos). |
+| 36 | Alcance del nombre y la imagen de marca | `appConfig`, `malecon.svg` | Generalizado a Cartagena (0.4.0). La ilustración `malecon.svg` sigue en el panel lateral del registro y el acceso. |
+

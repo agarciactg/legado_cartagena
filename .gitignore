@@ -10,3 +10,8 @@ playwright-report
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# Funciones (Eva)
+functions/lib/
+functions/.env
+functions/.secret.local

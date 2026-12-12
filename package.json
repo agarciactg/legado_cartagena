@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "emulators": "firebase emulators:start --project demo-mareapp --only auth,firestore"
+    "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-mareapp --only auth,firestore,functions",
+    "functions:install": "npm --prefix functions install",
+    "functions:build": "npm --prefix functions run build"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

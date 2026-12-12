@@ -23,8 +23,8 @@ import { cuentaConsumidorSchema, type CuentaConsumidorDatos } from './schemas';
 import { Alert } from '@/components/Feedback';
 
 const TIPOS = [
-  { value: 'consumidor', label: 'Quiero comprar', descripcion: 'Explora vendedores del Malecón.', icon: 'bag' as const },
-  { value: 'vendedor', label: 'Vendo en el Malecón', descripcion: 'Registra tu negocio para que te encuentren.', icon: 'store' as const },
+  { value: 'consumidor', label: 'Quiero comprar', descripcion: 'Encuentra vendedores en Cartagena.', icon: 'bag' as const },
+  { value: 'vendedor', label: 'Vendo en Cartagena', descripcion: 'Registra tu negocio para que te encuentren.', icon: 'store' as const },
 ];
 
 export function CrearCuentaPage() {

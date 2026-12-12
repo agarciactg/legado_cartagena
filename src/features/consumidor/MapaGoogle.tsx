@@ -1,6 +1,6 @@
 /**
- * Mapa real del Malecón del Mar con Google Maps (API oficial Maps JavaScript).
- * - Centrado en el Malecón (Av. Santander, Cartagena); zoom y desplazamiento nativos.
+ * Mapa real de Cartagena con Google Maps (API oficial Maps JavaScript).
+ * - Centrado en Cartagena (de Bocagrande al Malecón del Mar); zoom y desplazamiento nativos.
  * - Marcadores MareApp (AdvancedMarker): sello verde = verificado por la Cámara de
  *   Comercio; reloj amarillo = pendiente; borde punteado + "DEMO" = ejemplo ficticio.
  * - Al tocar un marcador: tarjeta con nombre, negocio, categoría y verificación.
@@ -73,7 +73,7 @@ function MiUbicacion() {
         map?.panTo(punto);
         map?.setZoom(17);
       } else {
-        setMensaje('Estás lejos del Malecón: mantenemos el mapa en Cartagena.');
+        setMensaje('Estás fuera de Cartagena: mantenemos el mapa en la ciudad.');
       }
     } catch (e) {
       setMensaje(MENSAJE_GEO[e as ErrorGeolocalizacion] ?? MENSAJE_GEO['no-disponible']);
@@ -126,7 +126,7 @@ function Contenido({ vendedores, seleccionadoId, onSelect, onFallo }: Props) {
       clickableIcons={false}
       restriction={{ latLngBounds: limites, strictBounds: false }}
       onClick={() => onSelect(null)}
-      aria-label="Mapa de Google del Malecón del Mar con los vendedores"
+      aria-label="Mapa de Google de Cartagena con los vendedores"
     >
       {vendedores.map((v) => (
         <AdvancedMarker

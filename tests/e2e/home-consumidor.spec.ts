@@ -15,7 +15,7 @@ test('Home: los dos caminos funcionan', async ({ page }) => {
   await page.goto('/');
   await revisarAccesibilidad(page, 'home');
   await page.locator('a.path--buyer').click();
-  await expect(page.getByRole('heading', { name: 'Explora el Malecón' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explora Cartagena' })).toBeVisible();
   await page.goto('/');
   await page.locator('a.path--seller').click();
   await expect(page.getByRole('heading', { name: 'Haz visible tu negocio' })).toBeVisible();

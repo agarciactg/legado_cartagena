@@ -14,8 +14,8 @@ export const BASE = '/registro';
 
 export const STEPS: StepMeta[] = [
   { key: 'personal', path: `${BASE}/personal`, label: 'Personal', title: 'Información personal', description: 'Tus datos de identificación y de contacto. Con ellos crearás tu acceso.' },
-  { key: 'comercial', path: `${BASE}/comercial`, label: 'Negocio', title: 'Información comercial', description: 'Cuéntanos qué vendes y cómo trabajas en el Malecón.' },
-  { key: 'ubicacion', path: `${BASE}/ubicacion`, label: 'Ubicación', title: '¿Dónde trabajas?', description: 'Ayúdanos a ubicar tu puesto dentro del Malecón del Mar.' },
+  { key: 'comercial', path: `${BASE}/comercial`, label: 'Negocio', title: 'Información comercial', description: 'Cuéntanos qué vendes y cómo trabajas en Cartagena.' },
+  { key: 'ubicacion', path: `${BASE}/ubicacion`, label: 'Ubicación', title: '¿Dónde trabajas?', description: 'Ayúdanos a ubicar tu puesto en Cartagena.' },
   { key: 'carnet', path: `${BASE}/carnet`, label: 'Carnet', title: 'Carnet de vendedor', description: 'Sube una foto clara de tu carnet. Una persona revisará tu documento.' },
   { key: 'confirmacion', path: `${BASE}/confirmacion`, label: 'Confirmar', title: 'Revisa y envía', description: 'Confirma que todo esté bien antes de enviar tu solicitud.' },
 ];

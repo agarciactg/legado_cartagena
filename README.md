@@ -1,9 +1,10 @@
-# MareApp · Malecón del Mar
+# MareApp · Cartagena
 
-Aplicación web responsive (React 18 + TypeScript + Vite) con dos caminos:
+Aplicación web responsive (React 18 + TypeScript + Vite) para los vendedores informales de **Cartagena** (Centro histórico, Getsemaní, Bocagrande, Malecón del Mar, La Boquilla…). La portada es una sola pantalla con una palenquera animada y dos caminos:
 
 - **Vendedores:** cuenta (correo, Google, Microsoft o Facebook) + registro comercial obligatorio en 5 pasos, carga del carnet, estado de la solicitud y panel.
-- **Consumidores:** acceso como invitado o con cuenta rápida: escáner de códigos QR, mapa de Google del Malecón y ficha pública de cada vendedor.
+- **Consumidores:** acceso como invitado o con cuenta rápida: escáner de códigos QR, mapa de Google de Cartagena y ficha pública de cada vendedor.
+- **Eva:** chat de preguntas sobre Cartagena (lugares, comida, precios aproximados, cómo usar la app), respondido por Claude a través de una función de servidor.
 
 Historial de cambios y decisiones: [`CHANGELOG.md`](CHANGELOG.md) · Decisiones abiertas: [`PENDIENTES.md`](PENDIENTES.md)
 
@@ -13,7 +14,8 @@ Especificación del registro: [`MaleconApp-registro-brief-claude-code.md`](Malec
 
 ```bash
 npm install
-npm run emulators    # Firebase Auth + Firestore locales (otra terminal; requiere Java 11+)
+npm run functions:install   # dependencias de la función de Eva (una vez)
+npm run emulators    # Firebase Auth + Firestore + Functions locales (otra terminal; requiere Java 11+)
 npm run dev          # http://localhost:5173
 npm run build        # compilación de producción en dist/
 npm test             # pruebas unitarias y de componentes (Vitest)
@@ -26,6 +28,7 @@ Variables: ver [`.env.example`](.env.example). Las claves van en `.env.local` o 
 - `VITE_SHOW_DEV_TOOLS=true` — muestra "Usar imagen de ejemplo", "Simular foto borrosa", `?estado=...` en `/registro/estado` y `/dev/componentes`.
 - `VITE_FIREBASE_*` — proyecto de Firebase (en desarrollo: emulador `demo-mareapp`). Sin ellas, el acceso aparece "sin conectar".
 - `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_MAPS_MAP_ID` — mapa real. Sin clave se usa el mapa ilustrativo.
+- `VITE_EVA_API_URL` — URL pública de la función de Eva (en desarrollo: emulador). Sin ella, el chat dice que Eva aún no está conectada.
 
 ## Conectar las credenciales oficiales
 
@@ -110,4 +113,23 @@ El cliente nunca marca un carnet como verificado. Estados: `imagen_cargada` → 
 
 ## Mapa
 
-`/explorar/mapa` usa Google Maps (Maps JavaScript API) centrado en el Malecón del Mar, sobre la Av. Santander entre Las Tenazas, Marbella y Crespo; centro y límites configurables en `appConfig.mapa`. Los vendedores de demostración llevan "DEMO" y **ninguno aparece como verificado**. «Usar mi ubicación» solo se activa al pulsar. Sin clave, o si Google la rechaza, se usa el mapa ilustrativo.
+`/explorar/mapa` usa Google Maps (Maps JavaScript API) centrado en Cartagena, de Bocagrande y el Centro histórico al Malecón del Mar (Av. Santander); centro y límites configurables en `appConfig.mapa`. Los vendedores de demostración llevan "DEMO" y **ninguno aparece como verificado**. «Usar mi ubicación» solo se activa al pulsar. Sin clave, o si Google la rechaza, se usa el mapa ilustrativo.
+
+## Eva (chat sobre Cartagena)
+
+- **Arquitectura:** el navegador habla solo con la función HTTP `eva` de Firebase Functions (`functions/src/index.ts`). La función guarda la clave, valida el historial (máximo 16 mensajes y 600 caracteres por pregunta), limita la frecuencia por IP, solo acepta orígenes permitidos y responde en streaming (NDJSON). La conversación vive en memoria: no se guarda en el navegador ni en los registros del servidor.
+- **Modelo:** `claude-opus-5-5` con esfuerzo `low` (respuestas de chat rápidas). Está activado el **respaldo del servidor ante rechazos** (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`): si el modelo declina por política, la API reintenta en un modelo de respaldo dentro de la misma llamada. Si toda la cadena declina, el chat lo dice.
+- **Honestidad:** las instrucciones (`functions/src/prompt.ts`) prohíben inventar precios exactos (solo referencias aproximadas, con aviso de confirmarlas), afirmar el estado de verificación de un vendedor o hacerse pasar por una persona real. Eva es un asistente virtual y su nombre es un homenaje a las palenqueras.
+- **Probar en local:**
+  1. `npm run functions:install`.
+  2. Credencial: ejecuta `ant auth login` (o exporta `ANTHROPIC_API_KEY`), o copia `functions/.secret.local.example` como `functions/.secret.local` y pon ahí la clave. Ese archivo está en `.gitignore`.
+  3. `npm run emulators` y `npm run dev`. Sin credencial, Eva responde «aún no está conectada».
+- **Producción** (plan Blaze de Firebase):
+  1. Crea una clave en [Claude Console](https://platform.claude.com) → *API Keys*.
+  2. Guárdala como secreto: `npx firebase functions:secrets:set ANTHROPIC_API_KEY --project <id>`.
+  3. Copia `functions/.env.example` como `functions/.env` y pon en `EVA_ORIGENES` tus dominios.
+  4. Despliega: `npx firebase deploy --only functions --project <id>`.
+  5. Pon la URL resultante (`https://us-central1-<id>.cloudfunctions.net/eva`) en `VITE_EVA_API_URL`.
+  6. Recomendado: activa App Check (PENDIENTES #33) y define un límite de gasto en la consola de Claude.
+- **Otro proveedor:** el chat solo depende del protocolo de `functions/src/protocolo.ts`. Para usar un bot propio (por ejemplo, una cuenta de Chatbase **propia**), basta con cambiar la llamada dentro de la función, sin tocar el frontend.
+

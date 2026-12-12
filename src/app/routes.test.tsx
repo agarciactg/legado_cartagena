@@ -26,7 +26,7 @@ describe('Rutas y accesos', () => {
 
   it('el consumidor entra sin sesión', () => {
     renderAt('/explorar');
-    expect(screen.getByRole('heading', { name: 'Explora el Malecón' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Explora Cartagena' })).toBeInTheDocument();
   });
 
   it('sin sesión, "Soy vendedor" ofrece registrarse o iniciar sesión', async () => {

@@ -36,7 +36,7 @@ export function StepsLayout() {
   return (
     <>
       <header>
-        <p className="eyebrow">Vendedores del Malecón del Mar</p>
+        <p className="eyebrow">Vendedores de Cartagena</p>
         <h1 className="h1">Registro de vendedor</h1>
         <p className="lead">Completa los 5 pasos. Puedes volver atrás cuando quieras: tus datos se conservan.</p>
       </header>

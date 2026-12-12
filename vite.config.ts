@@ -20,7 +20,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     // Las pruebas de formularios escriben muchos campos: margen bajo carga en paralelo.
     testTimeout: 15_000,
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'functions/src/**/*.test.ts'],
     css: false,
   },
 });

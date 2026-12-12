@@ -40,7 +40,7 @@ export function PasoCarnet() {
     <form className="pane" noValidate onSubmit={onSubmit}>
       <Alert tone="info" title="¿Por qué pedimos tu carnet?">
         <p>
-          Nos ayuda a confirmar que eres vendedor del Malecón. Leer el texto de la foto <b>no confirma que el carnet sea auténtico</b>:
+          Nos ayuda a confirmar que eres vendedor en Cartagena. Leer el texto de la foto <b>no confirma que el carnet sea auténtico</b>:
           una persona autorizada revisará tu documento.
         </p>
       </Alert>

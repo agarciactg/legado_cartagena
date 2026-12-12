@@ -1,5 +1,5 @@
 /**
- * Panel de marca: foto del Malecón + logotipo oficial + mensaje de bienvenida.
+ * Panel de marca: ilustración de Cartagena + logotipo oficial + mensaje de bienvenida.
  * En escritorio ocupa el 45 % izquierdo; en tablet y móvil se convierte en cabecera.
  */
 import { Link } from 'react-router-dom';
@@ -33,7 +33,7 @@ export function BrandPanel() {
             {lugar}
           </span>
           <p className="brand-title">
-            ¡Bienvenido al <span>Malecón!</span>
+            ¡Bienvenido a <span>Cartagena!</span>
           </p>
           <p className="brand-sub">Conecta tu negocio con {appConfig.ciudad}.</p>
           <p className="brand-text">Regístrate en pocos pasos y haz parte de nuestra comunidad de vendedores.</p>

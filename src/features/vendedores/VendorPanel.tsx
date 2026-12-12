@@ -35,7 +35,7 @@ function UbicacionGps() {
     try {
       const pos = await obtenerPosicionActual();
       if (!dentroDeCartagena(pos)) {
-        setError('Tu ubicación actual está fuera de Cartagena. Compártela cuando estés en tu puesto del Malecón.');
+        setError('Tu ubicación actual está fuera de Cartagena. Compártela cuando estés en tu puesto.');
         setEstado('idle');
         return;
       }
