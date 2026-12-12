@@ -18,21 +18,26 @@ export interface VendorDirectoryService {
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/* ⚠️ DATOS FICTICIOS. No representan vendedores, ubicaciones ni verificaciones reales. */
+/*
+ * ⚠️ DATOS FICTICIOS. No representan vendedores, ubicaciones ni verificaciones reales.
+ * Regla: ningún vendedor de demostración se muestra como verificado (todos "pendiente").
+ * Coordenadas: puntos de DEMOSTRACIÓN sobre la Av. Santander (Las Tenazas → Marbella),
+ * solo para ubicar los marcadores de ejemplo en el mapa.
+ */
 const DEMO: VendedorPublico[] = [
   {
     id: 'demo-1', codigo: 'MAV-0001', nombreComercial: 'Frutas La Morena', categoria: 'alimentos', tipoPuesto: 'carrito',
     descripcion: 'Frutas picadas, jugos naturales y agua de coco bien fría.',
-    verificacion: { estado: 'verificado', entidad: 'Cámara de Comercio', fecha: '2026-11-20' },
-    ubicacion: { sector: 'zona-norte', mapa: { x: 17, y: 45 }, fuente: 'declarada' },
+    verificacion: { estado: 'pendiente' },
+    ubicacion: { sector: 'zona-norte', mapa: { x: 17, y: 45 }, coordenadas: { lat: 10.43345, lng: -75.54262 }, fuente: 'declarada' },
     productos: [{ nombre: 'Vaso de frutas', descripcion: 'Mango, piña, papaya y sandía' }, { nombre: 'Agua de coco' }, { nombre: 'Jugo natural', descripcion: 'Maracuyá, lulo o mora' }],
     demo: true,
   },
   {
     id: 'demo-2', codigo: 'MAV-0002', nombreComercial: 'Artesanías Doña Ana', categoria: 'artesanias', tipoPuesto: 'mesa',
     descripcion: 'Mochilas tejidas, sombreros y recuerdos hechos a mano.',
-    verificacion: { estado: 'verificado', entidad: 'Cámara de Comercio', fecha: '2026-11-28' },
-    ubicacion: { sector: 'zona-norte', mapa: { x: 31, y: 52 }, fuente: 'declarada' },
+    verificacion: { estado: 'pendiente' },
+    ubicacion: { sector: 'zona-norte', mapa: { x: 31, y: 52 }, coordenadas: { lat: 10.43452, lng: -75.54048 }, fuente: 'declarada' },
     productos: [{ nombre: 'Mochila tejida' }, { nombre: 'Sombrero' }, { nombre: 'Llaveros y manillas' }],
     demo: true,
   },
@@ -40,7 +45,7 @@ const DEMO: VendedorPublico[] = [
     id: 'demo-3', codigo: 'MAV-0003', nombreComercial: 'Cocadas del Caribe', categoria: 'alimentos', tipoPuesto: 'a-pie',
     descripcion: 'Dulces típicos: cocadas, alegrías y caballitos.',
     verificacion: { estado: 'pendiente' },
-    ubicacion: { sector: 'zona-centro', mapa: { x: 46, y: 58 }, fuente: 'declarada' },
+    ubicacion: { sector: 'zona-centro', mapa: { x: 46, y: 58 }, coordenadas: { lat: 10.43601, lng: -75.53735 }, fuente: 'declarada' },
     productos: [],
     demo: true,
   },
@@ -48,23 +53,23 @@ const DEMO: VendedorPublico[] = [
     id: 'demo-4', codigo: 'MAV-0004', nombreComercial: 'Sol y Gafas', categoria: 'accesorios', tipoPuesto: 'kiosco',
     descripcion: 'Gafas de sol, gorras y bisutería.',
     verificacion: { estado: 'pendiente' },
-    ubicacion: { sector: 'zona-centro', mapa: { x: 58, y: 63 }, fuente: 'declarada' },
+    ubicacion: { sector: 'zona-centro', mapa: { x: 58, y: 63 }, coordenadas: { lat: 10.43722, lng: -75.53352 }, fuente: 'declarada' },
     productos: [{ nombre: 'Gafas de sol' }, { nombre: 'Gorras' }],
     demo: true,
   },
   {
     id: 'demo-5', codigo: 'MAV-0005', nombreComercial: 'Fotos al Atardecer', categoria: 'servicios', tipoPuesto: 'a-pie',
     descripcion: 'Fotografía de recuerdo con el mar de fondo, impresa al momento.',
-    verificacion: { estado: 'verificado', entidad: 'Cámara de Comercio', fecha: '2026-12-02' },
-    ubicacion: { sector: 'zona-sur', mapa: { x: 73, y: 61 }, fuente: 'declarada' },
+    verificacion: { estado: 'pendiente' },
+    ubicacion: { sector: 'zona-sur', mapa: { x: 73, y: 61 }, coordenadas: { lat: 10.43905, lng: -75.53118 }, fuente: 'declarada' },
     productos: [{ nombre: 'Foto impresa', descripcion: 'Tamaño postal' }, { nombre: 'Foto digital', descripcion: 'Enviada por mensaje' }],
     demo: true,
   },
   {
     id: 'demo-6', codigo: 'MAV-0006', nombreComercial: 'Raspao El Faro', categoria: 'alimentos', tipoPuesto: 'carrito',
     descripcion: 'Raspao de frutas con leche condensada.',
-    verificacion: { estado: 'verificado', entidad: 'Cámara de Comercio', fecha: '2026-12-05' },
-    ubicacion: { sector: 'zona-sur', mapa: { x: 86, y: 56 }, fuente: 'declarada' },
+    verificacion: { estado: 'pendiente' },
+    ubicacion: { sector: 'zona-sur', mapa: { x: 86, y: 56 }, coordenadas: { lat: 10.4409, lng: -75.52842 }, fuente: 'declarada' },
     productos: [{ nombre: 'Raspao sencillo' }, { nombre: 'Raspao especial', descripcion: 'Con fruta picada' }],
     demo: true,
   },

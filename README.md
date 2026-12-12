@@ -2,8 +2,8 @@
 
 Aplicación web responsive (React 18 + TypeScript + Vite) con dos caminos:
 
-- **Vendedores:** registro en 5 pasos, carga del carnet, estado de la solicitud y (pendiente de backend) inicio de sesión y panel.
-- **Consumidores:** acceso libre, sin cuenta: escáner de códigos QR, mapa interactivo del Malecón y ficha pública de cada vendedor.
+- **Vendedores:** cuenta (correo, Google, Microsoft o Facebook) + registro comercial obligatorio en 5 pasos, carga del carnet, estado de la solicitud y panel.
+- **Consumidores:** acceso como invitado o con cuenta rápida: escáner de códigos QR, mapa de Google del Malecón y ficha pública de cada vendedor.
 
 Historial de cambios y decisiones: [`CHANGELOG.md`](CHANGELOG.md) · Decisiones abiertas: [`PENDIENTES.md`](PENDIENTES.md)
 
@@ -13,16 +13,30 @@ Especificación del registro: [`MaleconApp-registro-brief-claude-code.md`](Malec
 
 ```bash
 npm install
+npm run emulators    # Firebase Auth + Firestore locales (otra terminal; requiere Java 11+)
 npm run dev          # http://localhost:5173
 npm run build        # compilación de producción en dist/
 npm test             # pruebas unitarias y de componentes (Vitest)
-npm run test:e2e     # flujo completo en 390 px y 1440 px + axe (Playwright, usa Google Chrome del sistema)
+npm run test:e2e     # 390 px y 1440 px + axe (Playwright + Chrome del sistema; levanta los emuladores)
 ```
 
-Variables (`.env.development` / `.env.production`):
+Variables: ver [`.env.example`](.env.example). Las claves van en `.env.local` o `.env.development.local` (ignorados por git), **nunca** en `.env.development` ni `.env.production`, que se versionan.
 
-- `VITE_USE_MOCKS=true` — usa los servicios simulados (no hay backend todavía).
+- `VITE_USE_MOCKS=true` — registro, documentos y directorio de vendedores simulados.
 - `VITE_SHOW_DEV_TOOLS=true` — muestra "Usar imagen de ejemplo", "Simular foto borrosa", `?estado=...` en `/registro/estado` y `/dev/componentes`.
+- `VITE_FIREBASE_*` — proyecto de Firebase (en desarrollo: emulador `demo-mareapp`). Sin ellas, el acceso aparece "sin conectar".
+- `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_MAPS_MAP_ID` — mapa real. Sin clave se usa el mapa ilustrativo.
+
+## Conectar las credenciales oficiales
+
+Todo lo que lleva `VITE_` llega al navegador: son identificadores **públicos** del cliente web. Los **secretos** de Microsoft y Facebook se pegan solo en la consola de Firebase.
+
+1. **Firebase** ([console.firebase.google.com](https://console.firebase.google.com)): crea un proyecto → *Configuración del proyecto → General → Tus apps → Web*. Copia `apiKey`, `authDomain`, `projectId` y `appId` en `VITE_FIREBASE_*` (con `VITE_FIREBASE_USE_EMULATOR=false`). Activa **Firestore** y despliega las reglas: `npx firebase deploy --only firestore:rules --project <id>`.
+2. **Authentication → Método de acceso**: habilita **Correo electrónico/contraseña**. En *Configuración → Dominios autorizados* agrega tus dominios de producción. Deja activa la opción "Vincular cuentas que usan el mismo correo" (una cuenta por correo).
+3. **Google**: habilítalo en Firebase (solo pide el correo de asistencia). Configura la pantalla de consentimiento OAuth en Google Cloud.
+4. **Microsoft**: en [Entra ID → Registros de aplicaciones](https://entra.microsoft.com) crea una app con cuentas "de cualquier organización y personales". Usa como URI de redirección (Web) la que muestra Firebase (`https://<proyecto>.firebaseapp.com/__/auth/handler`). Copia el **ID de aplicación (cliente)** y crea un **secreto de cliente**; pega ambos en Firebase → Microsoft.
+5. **Facebook**: en [developers.facebook.com](https://developers.facebook.com) crea una app con "Inicio de sesión con Facebook". Agrega como URI de redirección OAuth válida la de Firebase. Copia el **App ID** y el **App Secret** en Firebase → Facebook, y publica la app (modo activo) para usuarios reales.
+6. **Google Maps** ([Google Cloud Console](https://console.cloud.google.com)): habilita **Maps JavaScript API** y crea una **clave de API** restringida a *Sitios web* (tus dominios y `localhost:5173`) y solo a esa API → `VITE_GOOGLE_MAPS_API_KEY`. En *Google Maps Platform → Administración de mapas* crea un **Map ID** (JavaScript, vectorial) → `VITE_GOOGLE_MAPS_MAP_ID` (necesario para los marcadores personalizados en producción).
 
 ## Rutas
 
@@ -34,11 +48,16 @@ Variables (`.env.development` / `.env.production`):
 | `/explorar/mapa` | Mapa interactivo (`?vendedor=id`, `?filtro=verificado\|pendiente`) |
 | `/explorar/vendedor/:id` | Ficha pública del vendedor |
 | `/vendedores` | Entrada de vendedores: registrarse o iniciar sesión (con sesión → panel) |
-| `/vendedor/panel` | Panel del vendedor (requiere sesión con rol vendedor) |
+| `/vendedor/panel` | Panel del vendedor: estado del registro y ubicación GPS (rol vendedor) |
+| `/iniciar-sesion` | Correo/contraseña, recuperación, Google, Microsoft, Facebook (`?volver=`, `?tipo=`) |
+| `/crear-cuenta?tipo=consumidor\|vendedor` | Crear cuenta (proveedor o correo) |
+| `/recuperar-contrasena` | Enlace de restablecimiento |
+| `/completar-perfil` | Tras un proveedor: solo los datos que faltan |
+| `/cuenta` | Mi cuenta: métodos de acceso vinculados (requiere sesión) |
 | `/registro` | Inicio del registro |
 | `/registro/personal` … `/registro/confirmacion` | Pasos 1–5 |
 | `/registro/estado` | Estado de la solicitud (5 variantes) |
-| `/iniciar-sesion`, `/legal/terminos`, `/legal/datos`, `/ayuda` | Contenido pendiente de definir |
+| `/legal/terminos`, `/legal/datos`, `/ayuda` | Contenido pendiente de definir |
 | `/dev/componentes` | Catálogo de componentes (solo con dev tools) |
 
 ## Arquitectura (monolito modular)
@@ -61,10 +80,13 @@ src/
     status/            Pantalla de estado y sus 5 variantes
     useDocumentUpload.ts  Carga/validación/análisis del carnet
   features/home/       Página principal
-  features/consumidor/ Área de consumidores: layout, escáner, mapa, perfil, lectura de QR
-  features/vendedores/ Entrada de vendedores y panel (protegido por rol)
-  features/auth/       Sesión y guarda por rol
-  services/            Interfaces + implementaciones simuladas (registro, documentos, directorio, auth)
+  features/consumidor/ Área de consumidores: layout, escáner, mapa (Google Maps + ilustrativo), perfil, QR
+  features/vendedores/ Entrada de vendedores y panel (protegido por rol, GPS)
+  features/auth/       Sesión, guarda por rol, páginas de acceso, botones de proveedores, vinculación
+  services/            Interfaces + implementaciones (registro, documentos, directorio, auth, ubicación)
+    firebase/          Firebase Auth + Firestore (perfiles, ubicación), cargado bajo demanda
+firestore.rules        Reglas de seguridad (perfil propio, sin campos de aprobación)
+firebase.json          Emuladores locales (Auth 9099 · Firestore 8085 · UI 4000)
   assets/              Copias de los logos originales y la ilustración del Malecón
 ```
 
@@ -77,3 +99,15 @@ El cliente nunca marca un carnet como verificado. Estados: `imagen_cargada` → 
 ## Lectura de QR
 
 `BarcodeDetector` nativo cuando existe (Chrome/Android) y `jsQR` en el resto (iOS, Firefox). El contenido del QR nunca se abre como enlace: solo se extrae un código de vendedor válido (`src/features/consumidor/qr.ts`). La cámara se libera al leer el código, al detenerla o al salir de la pantalla.
+
+## Autenticación y cuentas
+
+- **Proveedores:** correo/contraseña, Google, Microsoft y Facebook vía Firebase Authentication (`src/services/firebase/authFirebase.ts`).
+- **Sin duplicados:** una cuenta por correo. Si un proveedor devuelve `account-exists-with-different-credential`, se pide entrar con el método anterior y se vincula automáticamente. La credencial pendiente vive solo en memoria.
+- **Roles:** perfil `usuarios/{uid}` en Firestore con `rol` (vendedor | consumidor). `RequireRole` protege `/vendedor/panel` (vendedor) y `/cuenta` (cualquier cuenta).
+- **Vendedores:** la cuenta no reemplaza el registro de 5 pasos. Con cuenta, el paso 1 no pide contraseña y precarga lo que dio el proveedor. Con correo, la cuenta se crea en el paso 1. La aprobación solo la da la verificación (nunca el cliente).
+- **Consumidores:** acceso como invitado sin cuenta, o cuenta rápida.
+
+## Mapa
+
+`/explorar/mapa` usa Google Maps (Maps JavaScript API) centrado en el Malecón del Mar, sobre la Av. Santander entre Las Tenazas, Marbella y Crespo; centro y límites configurables en `appConfig.mapa`. Los vendedores de demostración llevan "DEMO" y **ninguno aparece como verificado**. «Usar mi ubicación» solo se activa al pulsar. Sin clave, o si Google la rechaza, se usa el mapa ilustrativo.

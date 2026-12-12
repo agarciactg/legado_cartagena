@@ -4,15 +4,18 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '@/app/App';
 import { RegistroProvider } from './store';
+import { SessionProvider } from '@/features/auth/session';
 import { validarArchivo } from './useDocumentUpload';
 
 const renderApp = (path: string) =>
   render(
+    <SessionProvider>
     <RegistroProvider>
       <MemoryRouter initialEntries={[path]}>
         <AppRoutes />
       </MemoryRouter>
-    </RegistroProvider>,
+    </RegistroProvider>
+    </SessionProvider>,
   );
 
 beforeEach(() => sessionStorage.clear());

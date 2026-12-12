@@ -6,7 +6,10 @@ import type { AnalisisDocumento, EstadoSolicitud, LadoCarnet, RegistroDraft } fr
 
 /** Datos que se envían al backend: sin `confirmarPassword` y sin vistas previas locales. */
 export interface SolicitudPayload {
-  personal: Omit<RegistroDraft['personal'], 'confirmarPassword'>;
+  /** Con cuenta creada (Firebase) la contraseña NO viaja: se identifica con `cuentaId`. */
+  personal: Omit<RegistroDraft['personal'], 'confirmarPassword' | 'password'> & { password?: string };
+  /** Identificador de la cuenta autenticada del vendedor (uid), si existe. */
+  cuentaId?: string;
   comercial: RegistroDraft['comercial'];
   ubicacion: RegistroDraft['ubicacion'];
   documentos: {

@@ -30,6 +30,7 @@ import {
   signInWithRedirect,
   signOut,
   unlink,
+  updatePassword,
   updateProfile,
   type AuthCredential,
   type AuthProvider,
@@ -430,6 +431,17 @@ export class FirebaseAuthService implements AuthService {
       try {
         await linkWithCredential(user, EmailAuthProvider.credential(user.email, password));
       } catch (e) {
+        // Algunos backends (p. ej. el emulador) rechazan vincular una credencial de correo
+        // con el MISMO correo de la cuenta. Establecer la contraseña del usuario actual
+        // añade igualmente el método "password" a esta misma cuenta.
+        if (e instanceof FirebaseError && e.code === 'auth/email-already-in-use') {
+          try {
+            await updatePassword(user, password);
+            return;
+          } catch (e2) {
+            throw normalizarError(e2);
+          }
+        }
         throw normalizarError(e);
       }
     }, false);

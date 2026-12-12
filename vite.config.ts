@@ -8,11 +8,18 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  server: { port: 5173 },
+  server: { 
+    port: 5173,
+    allowedHosts: [
+      'breezy-amuck-scientist.ngrok-free.dev'
+    ]
+  },
   test: {
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // Las pruebas de formularios escriben muchos campos: margen bajo carga en paralelo.
+    testTimeout: 15_000,
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
   },

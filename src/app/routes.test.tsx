@@ -32,7 +32,7 @@ describe('Rutas y accesos', () => {
   it('sin sesión, "Soy vendedor" ofrece registrarse o iniciar sesión', async () => {
     renderAt('/vendedores');
     expect(await screen.findByRole('link', { name: /Registrarme/ })).toHaveAttribute('href', '/registro');
-    expect(screen.getByRole('link', { name: /Ya tengo cuenta/ })).toHaveAttribute('href', '/iniciar-sesion');
+    expect(screen.getByRole('link', { name: /Ya tengo cuenta/ })).toHaveAttribute('href', '/iniciar-sesion?tipo=vendedor');
   });
 
   it('el panel de vendedor exige sesión de vendedor', async () => {

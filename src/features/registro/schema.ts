@@ -69,6 +69,14 @@ const coincidencia = z
 
 export const personalSchema = personalBase.and(coincidencia);
 
+/**
+ * Paso 1 cuando la persona YA tiene cuenta (entró con un proveedor o creó su acceso):
+ * no se vuelve a pedir contraseña.
+ */
+export const personalConCuentaSchema = personalBase.omit({ password: true });
+
+export const esquemaPersonal = (conCuenta: boolean) => (conCuenta ? personalConCuentaSchema : personalSchema);
+
 export const comercialSchema = z.object({
   nombreNegocio: requerido('Escribe el nombre de tu negocio o cómo te conocen').max(80, 'Máximo 80 caracteres'),
   tiempoVendiendo: unoDe(tiemposVendiendo, 'Selecciona cuánto tiempo llevas vendiendo'),

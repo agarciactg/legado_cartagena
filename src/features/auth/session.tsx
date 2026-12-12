@@ -103,3 +103,9 @@ export function RequireRole({ rol, redirect, children }: { rol: Rol | 'cualquier
   if (rol !== 'cualquiera' && sesion.rol !== rol) return <Navigate to={sesion.rol === 'vendedor' ? '/vendedor/panel' : '/explorar'} replace />;
   return <>{children}</>;
 }
+
+/** true si hay una cuenta real (no simulada): el registro no vuelve a pedir contraseña. */
+export function useConCuenta() {
+  const { sesion } = useSession();
+  return Boolean(sesion && !sesion.simulada);
+}

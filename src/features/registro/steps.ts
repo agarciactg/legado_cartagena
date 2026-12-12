@@ -1,5 +1,5 @@
 import type { RegistroDraft, StepKey } from './types';
-import { comercialSchema, contarFaltantes, faltantesCarnet, personalSchema, ubicacionSchema } from './schema';
+import { comercialSchema, contarFaltantes, esquemaPersonal, faltantesCarnet, ubicacionSchema } from './schema';
 
 export interface StepMeta {
   key: StepKey;
@@ -22,10 +22,11 @@ export const STEPS: StepMeta[] = [
 
 export const stepIndex = (key: StepKey) => STEPS.findIndex((s) => s.key === key);
 
-export function faltantesDelPaso(draft: RegistroDraft, key: StepKey): number {
+/** `conCuenta`: la persona ya tiene acceso (no se exige contraseña en el paso 1). */
+export function faltantesDelPaso(draft: RegistroDraft, key: StepKey, conCuenta = false): number {
   switch (key) {
     case 'personal':
-      return contarFaltantes(personalSchema, draft.personal);
+      return contarFaltantes(esquemaPersonal(conCuenta), draft.personal);
     case 'comercial':
       return contarFaltantes(comercialSchema, draft.comercial);
     case 'ubicacion':
@@ -38,8 +39,8 @@ export function faltantesDelPaso(draft: RegistroDraft, key: StepKey): number {
 }
 
 /** Índice del primer paso incompleto (o el último si todo está completo). */
-export function primerPasoIncompleto(draft: RegistroDraft): number {
-  const i = STEPS.findIndex((s) => s.key !== 'confirmacion' && faltantesDelPaso(draft, s.key) > 0);
+export function primerPasoIncompleto(draft: RegistroDraft, conCuenta = false): number {
+  const i = STEPS.findIndex((s) => s.key !== 'confirmacion' && faltantesDelPaso(draft, s.key, conCuenta) > 0);
   return i === -1 ? STEPS.length - 1 : i;
 }
 

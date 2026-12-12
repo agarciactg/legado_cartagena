@@ -160,8 +160,8 @@ export function EscanearQR() {
           {appConfig.showDevTools && (
             <div className="demo-tools demo-tools--left">
               <span className="demo-tag">Demo</span>
-              <button type="button" onClick={() => procesarTexto('mareapp:vendedor:MAV-0001')}>QR de vendedor verificado</button>
-              <button type="button" onClick={() => procesarTexto('mareapp:vendedor:MAV-0003')}>QR de vendedor pendiente</button>
+              <button type="button" onClick={() => procesarTexto('mareapp:vendedor:MAV-0001')}>QR de ejemplo (MAV-0001)</button>
+              <button type="button" onClick={() => procesarTexto('mareapp:vendedor:MAV-0003')}>QR de ejemplo (MAV-0003)</button>
               <button type="button" onClick={() => procesarTexto('https://ejemplo.com/promo')}>QR ajeno</button>
             </div>
           )}
