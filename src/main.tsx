@@ -8,6 +8,7 @@ import './styles/components.css';
 import './styles/registro.css';
 import './styles/home.css';
 import './styles/consumidor.css';
+import './styles/auth.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

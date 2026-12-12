@@ -7,6 +7,89 @@ Formato: cada entrada indica la fecha, el commit, qué cambió, las decisiones t
 
 ---
 
+## [0.3.0] · 2026-12-11 · Autenticación social, cuentas vinculadas y Google Maps
+
+**Commit:** parcial en `35b3331` (configuración y servicios); el resto, pendiente de commit.
+
+### Añadido
+- **Autenticación real con Firebase Authentication** (SDK oficial `firebase` 13, cargado bajo demanda):
+  - Inicio de sesión con **correo y contraseña**, **Google**, **Microsoft** (OAuth `microsoft.com`) y **Facebook**.
+  - Ventana emergente del proveedor; si el navegador la bloquea, se continúa por redirección.
+  - Cancelaciones, errores de red, credenciales incorrectas, proveedor no habilitado y dominio no autorizado se muestran con mensajes claros.
+- **Páginas nuevas:**
+  - `/iniciar-sesion`: correo, contraseña, "¿Olvidaste tu contraseña?", botón de acceso, los 3 proveedores y enlace a crear cuenta.
+  - `/crear-cuenta?tipo=consumidor|vendedor`: primero se elige el tipo de usuario.
+  - `/recuperar-contrasena`: enlace oficial de restablecimiento. No revela si el correo existe.
+  - `/completar-perfil`: tras un proveedor, pide **solo lo que falta**: el tipo de usuario, el nombre si el proveedor no lo dio, y los términos (consumidores).
+  - `/cuenta`: datos, verificación del correo, vincular o quitar Google/Microsoft/Facebook y agregar contraseña.
+- **Vinculación de cuentas (sin duplicados).**
+  - Con "una cuenta por correo", si un proveedor devuelve `account-exists-with-different-credential`, su credencial queda **solo en memoria**. Se pide entrar con el método anterior y luego se vincula con `linkWithCredential`, únicamente si el correo coincide.
+  - Crear una cuenta con un correo ya registrado se rechaza con un enlace para iniciar sesión.
+- **Perfiles y roles en Firestore** (`usuarios/{uid}`): `rol` vendedor o consumidor, `estadoRegistro` (`incompleto` | `enviado`) y número de solicitud.
+- **Reglas de seguridad** (`firestore.rules`):
+  - Cada persona lee y escribe solo su perfil.
+  - El cliente no puede escribir campos de aprobación ni de verificación.
+  - El rol solo puede pasar de consumidor a vendedor.
+- **Vendedores:**
+  - El acceso social o con correo NO sustituye el registro de 5 pasos. El panel muestra "Registro incompleto" hasta enviar la solicitud, y la aprobación sigue dependiendo de la verificación.
+  - Con correo, la cuenta se crea en el **paso 1** con esos mismos datos.
+  - Con cuenta existente, el paso 1 **no pide contraseña** y precarga el nombre y el correo del proveedor (el correo queda de solo lectura).
+- **Consumidores:** registro rápido con proveedor o correo, y se mantiene el acceso **como invitado**. La cabecera muestra "Entrar" o el nombre con acceso a "Mi cuenta".
+- **Google Maps real** (`@vis.gl/react-google-maps`, API oficial Maps JavaScript) en `/explorar/mapa`:
+  - Centrado en el Malecón del Mar (Av. Santander), con zoom y desplazamiento nativos, límites en Cartagena e interfaz en español.
+  - Marcadores MareApp (`AdvancedMarker`): sello verde = verificado por la Cámara de Comercio · reloj amarillo = pendiente · borde punteado + "DEMO" = ejemplo ficticio.
+  - Al tocar un marcador aparece una tarjeta con nombre, categoría, verificación y enlace al negocio.
+  - **"Usar mi ubicación"**: solo al pulsar y con permiso del navegador; la ubicación no se guarda.
+  - Si falta la clave o Google la rechaza, se usa el mapa ilustrativo con un aviso.
+- **Preparación GPS del vendedor.**
+  - `VendorLocationService` y el botón "Compartir mi ubicación actual" en el panel.
+  - La ubicación se guarda en `ubicacionesVendedor/{uid}`, de forma privada y sin seguimiento en segundo plano.
+  - Las reglas exigen rol vendedor y coordenadas dentro de Cartagena.
+- **Configuración:**
+  - `.env.example` documenta todas las variables.
+  - `firebase.json` y `.firebaserc` configuran la Firebase Emulator Suite (Auth 9099, Firestore 8085, UI 4000).
+  - Script `npm run emulators`.
+  - Playwright levanta los emuladores automáticamente.
+
+### Cambiado
+- **Ningún vendedor ficticio aparece como verificado:** los 6 de demostración pasan a "pendiente" y tienen coordenadas de demostración sobre la Av. Santander.
+- La clave de Google Maps salió de `.env.development` (versionado) y pasó a `.env.development.local` (ignorado por git). Nunca llegó al historial.
+- `SolicitudPayload` envía `cuentaId` en lugar de la contraseña cuando la cuenta ya existe.
+- Dependencia de desarrollo `firebase-tools` fijada en **13.35** porque la 14+ exige Java 21 y el equipo tiene Java 17 (ver PENDIENTES #26).
+- Vitest `testTimeout` 15 s y Playwright `expect.timeout` 15 s: el paso 1 ahora crea una cuenta real.
+
+### Decisiones
+| Decisión | Motivo |
+|---|---|
+| Firebase Authentication como proveedor de identidad | OAuth oficial para Google, Microsoft y Facebook. Los secretos de Microsoft y Facebook quedan en la consola de Firebase, nunca en el frontend; el SDK gestiona tokens y sesión |
+| Configuración de Firebase y clave de Maps en variables `VITE_*` | Son identificadores **públicos** del cliente web por diseño. La seguridad la dan las reglas de Firestore, los dominios autorizados y las restricciones de la clave por dominio y API |
+| Credencial pendiente de vinculación solo en memoria | Contiene tokens del proveedor: nunca se guarda en sessionStorage ni en localStorage |
+| Rol en Firestore con reglas, no en el cliente | Permisos por tipo de usuario verificables en el servidor; la aprobación solo la escribe un backend con privilegios |
+| Términos para consumidores en "completar perfil"; para vendedores, en el paso 5 | Pedir solo lo que falta sin duplicar la aceptación |
+| Coordenadas del Malecón tomadas de OpenStreetMap | No inventar ubicaciones. Referencias: Playas de Las Tenazas (10.4333, -75.5429), Playa de Marbella (10.4352, -75.5391), Crespo (10.4459, -75.5186) y el trazado de la Av. Santander. Centro aproximado y configurable en `appConfig.mapa` |
+| Mapa ilustrativo como respaldo | La app funciona sin clave de Maps y ante fallos de la API, diciéndolo |
+
+### Pruebas
+- `tsc --noEmit` y `npm run build`: OK.
+- **Vitest: 44/44.** Nuevas:
+  - destinos seguros sin redirecciones abiertas;
+  - páginas de acceso honestas sin configuración;
+  - esquema del paso 1 con cuenta;
+  - el directorio demo no contiene vendedores verificados;
+  - vinculación con `account-exists-with-different-credential`, correo distinto que no vincula, cancelaciones, redirección por ventana bloqueada y credenciales incorrectas.
+- **Playwright: 26/26** en 390 px y 1440 px, con axe, contra los emuladores y Google Maps real:
+  - cuenta de consumidor con correo, cierre de sesión, nuevo acceso y rechazo de duplicados;
+  - recuperación de contraseña;
+  - Google con perfil mínimo y contraseña agregada;
+  - mismo correo con Google que entra a la misma cuenta;
+  - vendedor con Microsoft sin registro completo, más ubicación GPS guardada;
+  - vendedor con correo creado en el paso 1;
+  - mapa con tarjeta y "Usar mi ubicación";
+  - los flujos de registro previos siguen pasando.
+- **Límite del emulador:** su ventana de proveedor marca siempre el correo como verificado, así que el caso "cuenta existente con otro método" se prueba con el SDK simulado (unitarias), no en e2e.
+
+---
+
 ## [0.2.0] · 2026-12-11 · Página principal y experiencia del consumidor
 
 **Commit:** `b1ee759` (rama `develop`, primer commit del repositorio; incluye también la versión 0.1.0)

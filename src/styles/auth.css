@@ -1,0 +1,56 @@
+/* ─── Acceso: inicio de sesión, crear cuenta, cuenta ─── */
+.auth { max-width: 520px; }
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.auth-forgot { margin: -6px 0 0; text-align: right; font-size: 14px; }
+.auth-alt { margin: 0; font-size: 14.5px; color: var(--muted); text-align: center; }
+.auth-vendor { display: flex; flex-direction: column; gap: 12px; }
+.dev-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dev-note code { font-size: 12.5px; background: var(--line-3); padding: 1px 6px; border-radius: 6px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+
+/* Botones de proveedores (logotipos oficiales, sin alterar) */
+.sso { display: flex; flex-direction: column; gap: 10px; }
+.sso-btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px; position: relative;
+  height: var(--h-btn); padding: 0 18px; border-radius: var(--r-btn); width: 100%;
+  font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer;
+  background: #fff; color: #1F1F1F; border: 1.5px solid #D5CFC0;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast), background var(--t-fast);
+}
+.sso-btn:hover:not(:disabled) { border-color: var(--deep); box-shadow: 0 10px 22px -16px rgba(36,75,67,.55); }
+.sso-btn:active:not(:disabled) { transform: scale(.98); }
+.sso-btn:disabled { opacity: .55; cursor: not-allowed; }
+.sso-btn--facebook { background: #1877F2; border-color: #1877F2; color: #fff; }
+.sso-btn--facebook:hover:not(:disabled) { background: #0F66D9; border-color: #0F66D9; }
+.sso-logo { width: 24px; height: 24px; display: grid; place-items: center; flex: none; }
+.sso-btn .sso-logo { position: absolute; left: 18px; }
+@media (min-width: 560px) {
+  .sso-btn .sso-logo { position: static; }
+}
+
+/* Separador "o continúa con" */
+.sep { display: flex; align-items: center; gap: 12px; margin: 2px 0; color: var(--muted); font-size: 13px; font-weight: 600; }
+.sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
+
+/* Mi cuenta */
+.acct-dl { display: grid; gap: 10px; margin: 0; padding: 16px 18px; background: #fff; border: 1px solid var(--line-2); border-radius: var(--r-card); }
+.acct-dl div { display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: center; }
+.acct-dl dt { font-size: 13px; color: var(--muted); font-weight: 600; }
+.acct-dl dd { margin: 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acct-sec { display: flex; flex-direction: column; gap: 12px; }
+.acct-methods { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.acct-method { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px 10px 14px; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; min-height: 60px; }
+.acct-method .sso-logo { color: var(--deep); }
+.acct-method .sso-logo--facebook { color: #1877F2; }
+.acct-name { flex: 1; font-weight: 700; min-width: 120px; }
+.acct-pw { padding: 14px; background: var(--paper); border: 1px dashed var(--line); border-radius: 14px; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.panel-status { display: flex; gap: 8px; }
+.nav-aviso { margin-bottom: 4px; }
+
+/* Cabecera del área de consumidores: acceso a la cuenta */
+.c-header-links { grid-area: seller; justify-self: end; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; justify-content: flex-end; }
+.c-account { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line-2); color: var(--deep); font-size: 13.5px; font-weight: 800; text-decoration: none; }
+.c-account:hover { border-color: var(--deep); }
+.c-account svg { width: 18px; height: 18px; }
+.alert a.btn--primary { color: #fff; }

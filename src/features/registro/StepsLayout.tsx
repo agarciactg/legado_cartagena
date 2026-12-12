@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ProgressSteps } from '@/components/ProgressSteps';
 import { useRegistro } from './store';
+import { CargandoSesion, useConCuenta, useSession } from '@/features/auth/session';
 import { STEPS, primerPasoIncompleto } from './steps';
 
 export function StepsLayout() {
@@ -24,7 +25,11 @@ export function StepsLayout() {
     headingRef.current?.focus({ preventScroll: true });
   }, [pathname]);
 
-  const limite = primerPasoIncompleto(draft);
+  const { cargando } = useSession();
+  const conCuenta = useConCuenta();
+  // Sin saber aún si hay cuenta no se puede decidir qué falta del paso 1.
+  if (cargando) return <CargandoSesion />;
+  const limite = primerPasoIncompleto(draft, conCuenta);
   if (current === -1) return <Navigate to={STEPS[0].path} replace />;
   if (current > limite) return <Navigate to={STEPS[limite].path} replace state={{ redirigido: true }} />;
 

@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+/** Correo nuevo en cada corrida: el paso 1 crea la cuenta real (emulador de Firebase). */
+const correoUnico = (base: string) => `${base}.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@ejemplo.com`;
+
 /** Falla si axe encuentra violaciones serias o críticas. */
 async function revisarAccesibilidad(page: Page, contexto: string) {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -21,7 +24,7 @@ test('flujo completo de registro', async ({ page }) => {
   await page.locator('#numeroDocumento').fill('1234567890');
   await page.locator('#fechaNacimiento').fill('1990-05-14');
   await page.locator('#celular').fill('300 123 4567');
-  await page.locator('#correo').fill('maria.perez@ejemplo.com');
+  await page.locator('#correo').fill(correoUnico('maria.perez'));
   await page.locator('#password').fill('Malecon2026');
   await page.locator('#confirmarPassword').fill('Malecon2026');
   await revisarAccesibilidad(page, 'paso 1');
@@ -96,7 +99,7 @@ test('"No tengo carnet" permite continuar hacia revisión manual', async ({ page
   await page.locator('#numeroDocumento').fill('1234567890');
   await page.locator('#fechaNacimiento').fill('1990-05-14');
   await page.locator('#celular').fill('3001234567');
-  await page.locator('#correo').fill('maria.perez@ejemplo.com');
+  await page.locator('#correo').fill(correoUnico('maria.perez'));
   await page.locator('#password').fill('Malecon2026');
   await page.locator('#confirmarPassword').fill('Malecon2026');
   await page.getByRole('button', { name: 'Continuar' }).click();

@@ -1,9 +1,12 @@
 /**
  * Mapa interactivo del Malecón con los vendedores publicados.
- * Ubicaciones: aproximadas y DECLARADAS por cada vendedor. La actualización
- * en tiempo real (GPS autorizado) está pendiente de integración.
+ * - Con VITE_GOOGLE_MAPS_API_KEY: Google Maps real centrado en el Malecón del Mar.
+ * - Sin clave (o si la clave falla): mapa ilustrativo, identificado como tal.
+ * Ubicaciones: DECLARADAS por cada vendedor (en la capa demo, puntos ficticios).
+ * La publicación de posiciones GPS de vendedores aprobados queda preparada.
  */
-import { useMemo } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { appConfig } from '@/config/appConfig';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Alert } from '@/components/Feedback';
 import { Button } from '@/components/Button';
@@ -13,6 +16,8 @@ import { MaleconMap } from '@/components/MaleconMap';
 import { DemoTag, VerificationBadge } from '@/components/VerificationBadge';
 import { categorias, labelDe, sectores, tiposPuesto } from '@/features/registro/catalogs';
 import { useVendedores } from './useVendedores';
+
+const MapaGoogle = lazy(() => import('./MapaGoogle'));
 
 const FILTROS = [
   { value: 'todos', label: 'Todos' },
@@ -32,9 +37,17 @@ export function MapaMalecon() {
     setParams(p, { replace: true });
   };
 
+  const [falloGoogle, setFalloGoogle] = useState(false);
+  const usarGoogle = Boolean(appConfig.mapa.apiKey) && !falloGoogle;
+  const onFallo = useCallback(() => setFalloGoogle(true), []);
+  const hayDemo = (vendedores ?? []).some((v) => v.demo);
+
   const visibles = useMemo(
-    () => (vendedores ?? []).filter((v) => v.ubicacion && (filtro === 'todos' || v.verificacion.estado === filtro)),
-    [vendedores, filtro],
+    () =>
+      (vendedores ?? []).filter(
+        (v) => v.ubicacion && (!usarGoogle || v.ubicacion.coordenadas) && (filtro === 'todos' || v.verificacion.estado === filtro),
+      ),
+    [vendedores, filtro, usarGoogle],
   );
   const seleccionado = visibles.find((v) => v.id === seleccionadoId) ?? null;
   const cuenta = (e: string) => (vendedores ?? []).filter((v) => v.ubicacion && v.verificacion.estado === e).length;
@@ -44,7 +57,7 @@ export function MapaMalecon() {
       <header className="c-head">
         <p className="eyebrow">Mapa</p>
         <h1 className="h1">Vendedores en el Malecón</h1>
-        <p className="lead">Toca un marcador para ver el negocio. Los verificados llevan sello verde; los que están en trámite, reloj amarillo.</p>
+        <p className="lead">Toca un marcador para ver el negocio. Los verificados por la Cámara de Comercio llevan sello verde; los que están en trámite, reloj amarillo.</p>
       </header>
 
       <div className="map-toolbar">
@@ -52,6 +65,7 @@ export function MapaMalecon() {
         <ul className="map-legend" aria-label="Leyenda">
           <li><span className="legend-dot legend-dot--ok" /> Verificado ({cuenta('verificado')})</li>
           <li><span className="legend-dot legend-dot--wait" /> En trámite ({cuenta('pendiente')})</li>
+          {hayDemo && <li><span className="legend-dot legend-dot--demo" /> DEMO: ejemplo ficticio</li>}
         </ul>
       </div>
 
@@ -62,10 +76,20 @@ export function MapaMalecon() {
         </Alert>
       )}
 
+      {falloGoogle && (
+        <Alert tone="info" title="Mostramos el mapa ilustrativo">
+          <p>No pudimos cargar Google Maps en este momento. Los vendedores y sus fichas siguen disponibles.</p>
+        </Alert>
+      )}
+
       <div className="map-layout">
         <div className="map-stage">
           {cargando ? (
             <div className="cmap cmap--loading"><p className="loading-line"><span className="spinner spinner--dark" aria-hidden="true" /> Cargando vendedores…</p></div>
+          ) : usarGoogle ? (
+            <Suspense fallback={<div className="gmap gmap--loading"><p className="loading-line"><span className="spinner spinner--dark" aria-hidden="true" /> Cargando mapa…</p></div>}>
+              <MapaGoogle vendedores={visibles} seleccionadoId={seleccionado?.id ?? null} onSelect={(id) => actualizar({ vendedor: id })} onFallo={onFallo} />
+            </Suspense>
           ) : (
             <MaleconMap
               marcadores={visibles.map((v) => ({ id: v.id, etiqueta: v.nombreComercial, estado: v.verificacion.estado, x: v.ubicacion!.mapa.x, y: v.ubicacion!.mapa.y }))}
@@ -73,11 +97,21 @@ export function MapaMalecon() {
               onSelect={(id) => actualizar({ vendedor: id })}
             />
           )}
-          <p className="map-swipe-hint"><Icon name="arrowRight" width={14} height={14} /> Desliza para recorrer todo el Malecón</p>
-          <p className="map-caption-out">
-            <Icon name="info" width={16} height={16} />
-            Mapa ilustrativo. Ubicaciones aproximadas que declara cada vendedor; aún no se actualizan por GPS. No usamos tu ubicación.
-          </p>
+          {usarGoogle ? (
+            <p className="map-caption-out">
+              <Icon name="info" width={16} height={16} />
+              {hayDemo ? 'Los marcadores DEMO son ejemplos ficticios en puntos aproximados del Malecón (Av. Santander). ' : ''}
+              Ubicaciones declaradas por cada vendedor; aún no se actualizan por GPS. Tu ubicación solo se usa si pulsas «Usar mi ubicación» y no se guarda.
+            </p>
+          ) : (
+            <>
+              <p className="map-swipe-hint"><Icon name="arrowRight" width={14} height={14} /> Desliza para recorrer todo el Malecón</p>
+              <p className="map-caption-out">
+                <Icon name="info" width={16} height={16} />
+                Mapa ilustrativo. Ubicaciones aproximadas que declara cada vendedor; aún no se actualizan por GPS. No usamos tu ubicación.
+              </p>
+            </>
+          )}
         </div>
 
         <aside className="map-panel" aria-live="polite">

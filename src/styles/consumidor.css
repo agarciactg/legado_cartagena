@@ -3,7 +3,7 @@
 .c-header { position: sticky; top: 0; z-index: 20; background: rgba(255,253,248,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-3); }
 .c-header-in { max-width: 1160px; margin: 0 auto; padding: 10px 16px; display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'logo seller' 'tabs tabs'; gap: 10px 12px; align-items: center; }
 .c-header .logo-plate { grid-area: logo; box-shadow: none; border: 1px solid var(--line-3); justify-self: start; }
-.c-seller-link { grid-area: seller; justify-self: end; font-size: 13px; font-weight: 800; color: var(--red-dark); text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 4px; padding: 8px 4px; border-radius: 6px; }
+.c-seller-link { font-size: 13px; font-weight: 800; color: var(--red-dark); text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 4px; padding: 8px 4px; border-radius: 6px; }
 .c-tabs { grid-area: tabs; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #F1EADA; border-radius: 14px; padding: 4px; }
 .c-tab { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; border-radius: 11px; font-size: 14px; font-weight: 800; color: var(--deep); text-decoration: none; transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast); }
 .c-tab svg { width: 18px; height: 18px; }
@@ -184,3 +184,33 @@
 
 .map-swipe-hint { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--deep); }
 @media (min-width: 760px) { .map-swipe-hint { display: none; } }
+
+/* ─── Google Maps (identidad MareApp sobre el mapa nativo) ─── */
+.legend-dot--demo { background: #fff; border: 2px dashed var(--deep); width: 14px; height: 14px; }
+.gmap { width: 100%; height: 440px; border-radius: 22px; overflow: hidden; border: 1.5px solid #CFE3D8; background: #E8EFEA; }
+@media (min-width: 900px) { .gmap { height: 520px; } }
+.gmap--loading { display: grid; place-items: center; }
+.gpin { position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform-origin: bottom center; transition: transform .15s var(--ease-out); }
+.gpin-head {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  border: 3px solid #fff; box-shadow: 0 6px 14px -4px rgba(0,0,0,.45);
+}
+.gpin-head svg { width: 20px; height: 20px; transform: rotate(45deg); }
+.gpin--ok .gpin-head { background: var(--green-text); color: #fff; }
+.gpin--wait .gpin-head { background: var(--yellow); color: var(--deep); }
+.gpin--demo .gpin-head { border-style: dashed; border-color: var(--deep); }
+.gpin-demo { margin-top: 4px; padding: 1px 6px; border-radius: 6px; background: var(--deep); color: #fff; font: 800 10px/1.4 var(--font); letter-spacing: .06em; }
+.gpin:hover, .gpin.is-active { transform: scale(1.15); }
+.gpin.is-active .gpin-head { box-shadow: 0 0 0 4px var(--red), 0 8px 18px -4px rgba(0,0,0,.5); }
+.gme { display: block; width: 18px; height: 18px; border-radius: 50%; background: #1A73E8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26,115,232,.25); }
+.gmap-ctrl { margin: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 240px; }
+.gmap-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: #fff; color: var(--deep); font: 800 14px var(--font); box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+.gmap-btn:hover:not(:disabled) { background: var(--sand); }
+.gmap-btn svg { width: 18px; height: 18px; color: var(--red); }
+.gmap-msg { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff; font: 600 12.5px/1.4 var(--font); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.giw { display: flex; flex-direction: column; gap: 8px; font-family: var(--font); min-width: 200px; }
+.giw-title { font: 800 15px var(--font); color: var(--deep); }
+.giw-cat { margin: 0; color: var(--muted); font-size: 13px; }
+.giw-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.giw { padding-bottom: 6px; }

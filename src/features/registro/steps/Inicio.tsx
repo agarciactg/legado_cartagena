@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useConCuenta, useSession } from '@/features/auth/session';
+import { authService } from '@/services';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { useRegistro } from '../store';
@@ -16,6 +18,8 @@ export function Inicio() {
   const navigate = useNavigate();
   const { draft, reiniciar } = useRegistro();
   const enCurso = Boolean(draft.personal.nombreCompleto || draft.personal.correo);
+  const conCuenta = useConCuenta();
+  const { sesion } = useSession();
 
   return (
     <div className="pane pane-anim">
@@ -57,6 +61,21 @@ export function Inicio() {
         </ul>
       </section>
 
+      {conCuenta ? (
+        <p className="note">
+          <Icon name="user" width={16} height={16} className="note-ico" />
+          Registrándote con la cuenta de <b>{sesion?.correo ?? sesion?.nombre}</b>. No te pediremos contraseña.
+        </p>
+      ) : (
+        authService.disponible && (
+          <p className="note">
+            <Icon name="info" width={16} height={16} className="note-ico" />
+            Tu acceso se crea en el paso 1 con tu correo y una contraseña. ¿Prefieres Google, Microsoft o Facebook?{' '}
+            <Link className="link" to="/crear-cuenta?tipo=vendedor">Crea tu acceso con un proveedor</Link> y luego completa estos mismos pasos.
+          </p>
+        )
+      )}
+
       <div className="actions">
         {enCurso && (
           <button type="button" className="btn btn-back" onClick={reiniciar}>
@@ -65,7 +84,7 @@ export function Inicio() {
           </button>
         )}
         <p className="actions-hint">{enCurso ? 'Tienes un registro en curso' : 'Sin costo · Toma unos minutos'}</p>
-        <Button arrow onClick={() => navigate(STEPS[enCurso ? primerPasoIncompleto(draft) : 0].path)}>
+        <Button arrow onClick={() => navigate(STEPS[enCurso ? primerPasoIncompleto(draft, conCuenta) : 0].path)}>
           {enCurso ? 'Continuar registro' : 'Comenzar registro'}
         </Button>
       </div>

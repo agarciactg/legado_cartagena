@@ -7,12 +7,6 @@ import { Button } from '@/components/Button';
 import { Alert } from '@/components/Feedback';
 
 const CONTENIDO = {
-  login: {
-    eyebrow: 'Acceso de vendedores',
-    title: 'Iniciar sesión',
-    text: 'El acceso con cuenta llegará cuando se conecte el servicio de autenticación. Por ahora puedes completar tu registro.',
-    pending: 'Servicio de autenticación por conectar.',
-  },
   terminos: {
     eyebrow: 'Documento legal',
     title: 'Términos y condiciones',

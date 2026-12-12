@@ -5,7 +5,8 @@ import { Icon, type IconName } from '@/components/Icon';
 import { StepActions } from '@/components/StepActions';
 import { estadoDocumentoTexto } from '@/components/DocumentUpload';
 import { useStepForm } from '@/hooks/useStepForm';
-import { registroService, usandoServiciosSimulados, type SolicitudPayload } from '@/services';
+import { authService, NOMBRE_PROVEEDOR, registroService, usandoServiciosSimulados, type SolicitudPayload } from '@/services';
+import { useConCuenta, useSession } from '@/features/auth/session';
 import { categorias, labelDe, sectores, tiemposVendiendo, tiposDocumento, tiposPuesto, tiposVendedor } from '../catalogs';
 import { confirmacionSchema, normalizarCelular } from '../schema';
 import { BASE } from '../steps';
@@ -59,12 +60,15 @@ export function PasoConfirmacion() {
   } as never);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
   const { personal: p, comercial: c, ubicacion: u, documentos: d } = draft;
+  const conCuenta = useConCuenta();
+  const { sesion } = useSession();
 
   const enviar = submit(async () => {
     setErrorEnvio(null);
-    const { confirmarPassword: _omit, ...personal } = p;
+    const { confirmarPassword: _omit, password, ...personal } = p;
     const payload: SolicitudPayload = {
-      personal: { ...personal, celular: normalizarCelular(p.celular) },
+      personal: { ...personal, celular: normalizarCelular(p.celular), ...(conCuenta ? {} : { password }) },
+      cuentaId: conCuenta ? sesion?.usuarioId : undefined,
       comercial: c,
       ubicacion: u,
       documentos: {
@@ -85,6 +89,8 @@ export function PasoConfirmacion() {
         enviadaEn: new Date().toISOString(),
         simulada: usandoServiciosSimulados,
       });
+      // El perfil del vendedor pasa a "solicitud enviada" (la aprobación solo la da la verificación).
+      if (conCuenta) await authService.marcarSolicitudEnviada(r.numero).catch(() => undefined);
       navigate(`${BASE}/estado`);
     } catch {
       setErrorEnvio('No pudimos enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo; tus datos siguen aquí.');
@@ -99,7 +105,11 @@ export function PasoConfirmacion() {
         <Dato k="Fecha de nacimiento" v={formatoFecha(p.fechaNacimiento)} />
         <Dato k="Celular" v={formatoCelular(p.celular)} />
         <Dato k="Correo" v={p.correo} />
-        <Dato k="Contraseña" v={<span aria-label="Contraseña oculta">••••••••</span>} />
+        {conCuenta ? (
+          <Dato k="Acceso" v={sesion?.proveedores.length ? sesion.proveedores.map((x) => NOMBRE_PROVEEDOR[x]).join(' · ') : 'Cuenta creada'} />
+        ) : (
+          <Dato k="Contraseña" v={<span aria-label="Contraseña oculta">••••••••</span>} />
+        )}
       </Resumen>
 
       <Resumen title="Información comercial" icon="store" step="comercial">

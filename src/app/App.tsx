@@ -25,6 +25,11 @@ import { ConsumerLayout } from '@/features/consumidor/ConsumerLayout';
 import { ExplorarInicio } from '@/features/consumidor/ExplorarInicio';
 
 import { MapaMalecon } from '@/features/consumidor/MapaMalecon';
+import { LoginPage } from '@/features/auth/LoginPage';
+import { CrearCuentaPage } from '@/features/auth/CrearCuentaPage';
+import { RecuperarPage } from '@/features/auth/RecuperarPage';
+import { CompletarPerfilPage } from '@/features/auth/CompletarPerfilPage';
+import { CuentaPage } from '@/features/auth/CuentaPage';
 import { PerfilVendedor } from '@/features/consumidor/PerfilVendedor';
 
 export function AppRoutes() {
@@ -60,7 +65,18 @@ export function AppRoutes() {
           <Route path="/registro/confirmacion" element={<PasoConfirmacion />} />
         </Route>
         <Route path="/registro/estado" element={<EstadoSolicitud />} />
-        <Route path="/iniciar-sesion" element={<PlaceholderPage kind="login" />} />
+        <Route path="/iniciar-sesion" element={<LoginPage />} />
+        <Route path="/crear-cuenta" element={<CrearCuentaPage />} />
+        <Route path="/recuperar-contrasena" element={<RecuperarPage />} />
+        <Route path="/completar-perfil" element={<CompletarPerfilPage />} />
+        <Route
+          path="/cuenta"
+          element={
+            <RequireRole rol="cualquiera" redirect="/iniciar-sesion">
+              <CuentaPage />
+            </RequireRole>
+          }
+        />
         <Route path="/legal/terminos" element={<PlaceholderPage kind="terminos" />} />
         <Route path="/legal/datos" element={<PlaceholderPage kind="datos" />} />
         <Route path="/ayuda" element={<PlaceholderPage kind="ayuda" />} />

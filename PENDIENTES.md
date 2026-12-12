@@ -22,7 +22,7 @@ Decisiones que **no** se tomaron en el código. Cada punto está aislado en conf
 - **Descripción del negocio:** se definió obligatoria (10–240 caracteres). Confirmar si debe ser opcional.
 - **Tipo de puesto:** se definió obligatorio. Confirmar.
 - **Motivo de "no aprobada" y dato a corregir:** hoy son textos de ejemplo en `status/variants.ts`; deben venir del backend.
-- **Inicio de sesión:** la ruta `/iniciar-sesion` existe pero el servicio de autenticación no está conectado.
+- **Inicio de sesión (resuelto en 0.3.0):** Firebase Authentication con correo, Google, Microsoft y Facebook. Falta conectar las credenciales oficiales (ver #20–#23).
 - **Notificaciones** por correo y celular: prometidas en la interfaz, sin servicio conectado.
 
 ## Integraciones que requieren backend
@@ -31,7 +31,7 @@ Decisiones que **no** se tomaron en el código. Cada punto está aislado en conf
 2. `DocumentService.subir` → almacenamiento seguro de documentos (cifrado, acceso restringido).
 3. `DocumentService.analizar` → OCR y evaluación de calidad reales.
 4. Revisión documental humana / fuente autorizada (único origen de `aprobado_revision_autorizada`).
-5. Autenticación (las contraseñas deben enviarse solo por HTTPS y guardarse con hash en el servidor).
+5. ~~Autenticación~~ → resuelto con Firebase Authentication (contraseñas gestionadas por Firebase, nunca por la app).
 6. Notificaciones de cambio de estado.
 
 ## Home y consumidores (fase 2)
@@ -42,8 +42,23 @@ Decisiones que **no** se tomaron en el código. Cada punto está aislado en conf
 | 12 | Integración con la Cámara de Comercio (quién verifica, cómo se consulta, fecha de verificación) | `appConfig.verificacion`, campo `verificacion` del vendedor | Solo se muestra lo que devuelve el directorio. El cliente nunca marca a nadie como verificado. |
 | 13 | ¿Se muestran públicamente los vendedores con verificación pendiente? | `MapaMalecon.tsx` (filtro) | Se muestran, diferenciados con insignia amarilla "Verificación pendiente". |
 | 14 | Formato oficial del código QR y su emisión al vendedor | `appConfig.qr` | Provisional: `mareapp:vendedor:MAV-0001`, URL `…/v/MAV-0001` o el código solo. |
-| 15 | Ubicación en tiempo real (GPS) y mecanismo autorizado para actualizarla | `UbicacionVendedor.fuente` (`'declarada' \| 'gps'`) | Solo ubicación declarada y aproximada sobre un mapa ilustrativo. No se pide la ubicación del consumidor. |
-| 16 | Mapa real (cartografía, lat/lng) | `components/MaleconMap.tsx` | Mapa ilustrativo SVG; mismo contrato (`marcadores`, `seleccionado`, `onSelect`) para sustituirlo. |
-| 17 | Autenticación de vendedores y panel comercial | `services/auth.ts`, `features/vendedores/VendorPanel.tsx` | Sin backend nunca hay sesión real; `/vendedor/panel` está protegido por rol. En desarrollo se puede simular una sesión. |
+| 15 | Ubicación en tiempo real (GPS) y mecanismo autorizado para publicarla | `services/ubicacion.ts`, `ubicacionesVendedor/{uid}` | **Preparado (0.3.0):** el vendedor comparte su posición al pulsar un botón y queda privada. Falta el backend que publique la posición de vendedores **aprobados** en el directorio. El consumidor puede usar su ubicación solo al pulsar «Usar mi ubicación» (no se guarda). |
+| 16 | Mapa real (cartografía, lat/lng) | `features/consumidor/MapaGoogle.tsx`, `appConfig.mapa` | **Resuelto (0.3.0):** Google Maps con `VITE_GOOGLE_MAPS_API_KEY`. Falta: Map ID propio (hoy `DEMO_MAP_ID`) y el trazado oficial del Malecón para ajustar el centro y los límites (hoy aproximados con OpenStreetMap). |
+| 17 | Panel comercial del vendedor | `features/vendedores/VendorPanel.tsx` | La autenticación ya es real (0.3.0). El panel muestra el estado del registro y la ubicación GPS; la gestión de productos y QR sigue pendiente. |
 | 18 | Fotografías reales del Malecón | `appConfig.marca.imagenMalecon` | Ilustración provisional (sin edificios). |
 | 19 | Publicación de productos por el vendedor | campo `productos` del vendedor | Solo lectura; el marketplace no está desarrollado. |
+
+## Autenticación y mapas (fase 3)
+
+| # | Pendiente | Dónde se configura | Estado actual |
+|---|---|---|---|
+| 20 | Proyecto de Firebase de producción | `.env.local` → `VITE_FIREBASE_*` | Desarrollo con emuladores (`demo-mareapp`). Sin estas variables, el acceso se muestra "sin conectar" y los botones quedan deshabilitados. |
+| 21 | App de Google, Microsoft (Entra ID) y Facebook registradas y habilitadas en Firebase | Consola de Firebase → Authentication → Método de acceso | Pendiente de credenciales oficiales (ver la guía en README). |
+| 22 | Dominios autorizados (producción) | Firebase → Authentication → Configuración → Dominios autorizados | Solo `localhost` en desarrollo. |
+| 23 | Desplegar `firestore.rules` | `firebase deploy --only firestore:rules` | Probadas en el emulador; sin desplegar. |
+| 24 | Backend con privilegios para aprobar vendedores y publicar el directorio real | Admin SDK / Cloud Functions | El cliente nunca escribe la aprobación ni la verificación. El directorio sigue en modo demostración. |
+| 25 | ¿Exigir correo verificado? | `CuentaPage`, reglas | Se envía el correo de verificación y se muestra el estado, pero no bloquea. Firebase retira la contraseña de una cuenta con correo **no verificado** si alguien entra con un proveedor de confianza (Google) con ese correo: verificar el correo protege la cuenta. |
+| 26 | Actualizar `firebase-tools` a 15.x | `package.json` (devDependency) | Fijado en 13.35 porque la 14+ exige Java 21 y el equipo tiene Java 17. Instalar un JDK 21+ y actualizar. |
+| 27 | Restricciones de la clave de Google Maps | Google Cloud Console → Credenciales | Restringir por dominio (HTTP referrers) y solo a "Maps JavaScript API". |
+| 28 | Tamaño del SDK de Firebase (≈ 580 KB, 174 KB gzip) | `vite.config.ts` | Se descarga aparte y solo con autenticación configurada. Evaluar si conviene separar Firestore de Auth. |
+| 29 | Texto legal del consentimiento de consumidores | `CrearCuentaPage`, `CompletarPerfilPage` | Casilla de términos y datos enlazada a páginas con contenido "por definir" (#8). |
