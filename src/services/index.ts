@@ -1,29 +1,38 @@
 /**
- * Punto único de acceso a servicios. Selecciona la implementación con VITE_USE_MOCKS.
- * Para conectar un backend real: implementa `RegistroService` / `DocumentService`
- * (p. ej. con fetch a la API) y devuélvelos aquí cuando useMocks sea false.
+ * Punto único de acceso a servicios.
+ *
+ * VITE_USE_MOCKS=true  → servicios simulados (sin backend, por defecto en dev)
+ * VITE_USE_MOCKS=false → servicios HTTP reales contra VITE_API_URL (por defecto '/api/v1')
+ *
+ * En desarrollo Vite hace proxy de /api/v1 → localhost:8000 (vite.config.ts → server.proxy).
+ * En producción basta con que el servidor sirva /api/v1 en el mismo origen, o cambiar
+ * VITE_API_URL a la URL completa del backend si está en un dominio diferente.
  */
 import { appConfig, authConfigurada } from '@/config/appConfig';
 import { MockDocumentService } from './mockDocumentService';
 import { MockRegistroService } from './mockRegistroService';
+import { HttpDocumentService } from './httpDocumentService';
+import { HttpRegistroService } from './httpRegistroService';
+import { HttpVendorDirectory } from './httpVendorDirectory';
 import type { DocumentService, RegistroService } from './types';
-import { EmptyVendorDirectory, MockVendorDirectory, type VendorDirectoryService } from './vendorDirectory';
+import { MockVendorDirectory, type VendorDirectoryService } from './vendorDirectory';
 import { AuthError, AuthNoConfigurada, MENSAJE_ERROR, type AuthService, type ProveedorId, type ProveedorSocial, type Rol, type Sesion } from './auth';
 import type { PosicionGps, VendorLocationService } from './ubicacion';
 
-const sinBackend = (): never => {
-  throw new Error('Backend no configurado: activa VITE_USE_MOCKS=true o conecta una implementación real.');
-};
+export const registroService: RegistroService = appConfig.useMocks
+  ? new MockRegistroService()
+  : new HttpRegistroService();
 
-const registroNoConfigurado: RegistroService = { enviarSolicitud: async () => sinBackend(), obtenerEstado: async () => sinBackend() };
-const documentosNoConfigurado: DocumentService = { subir: async () => sinBackend(), analizar: async () => sinBackend() };
+export const documentService: DocumentService = appConfig.useMocks
+  ? new MockDocumentService()
+  : new HttpDocumentService();
 
-export const registroService: RegistroService = appConfig.useMocks ? new MockRegistroService() : registroNoConfigurado;
-export const documentService: DocumentService = appConfig.useMocks ? new MockDocumentService() : documentosNoConfigurado;
 export const usandoServiciosSimulados = appConfig.useMocks;
 
 /** Directorio público de vendedores (consumidores). */
-export const vendorDirectory: VendorDirectoryService = appConfig.useMocks ? new MockVendorDirectory() : new EmptyVendorDirectory();
+export const vendorDirectory: VendorDirectoryService = appConfig.useMocks
+  ? new MockVendorDirectory()
+  : new HttpVendorDirectory();
 
 /**
  * Autenticación (vendedores y consumidores). Con un proyecto de Firebase configurado

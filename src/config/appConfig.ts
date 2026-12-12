@@ -93,13 +93,21 @@ export const appConfig = {
   /**
    * Eva: asistente de preguntas sobre Cartagena. La app solo conoce la URL de la función
    * de servidor (functions/src/index.ts); la clave de la API de IA vive allí, nunca aquí.
-   * Sin URL, el chat muestra que Eva aún no está conectada.
+   * Sin URL, el chat muestra que Casianna aún no está conectada.
    */
   eva: {
     apiUrl: env.VITE_EVA_API_URL ?? '',
     /** Texto del homenaje. PENDIENTE: confirmar la referencia y el permiso para citar a una persona real (PENDIENTES.md). */
     homenaje: 'Su nombre es un homenaje a las palenqueras de Cartagena.',
   },
+
+  /**
+   * Ruta o URL base del backend FastAPI.
+   * Desarrollo: '/api/v1' (Vite hace proxy → localhost:8000, sin CORS).
+   * Producción mismo origen: '/api/v1'.
+   * Producción origen distinto: 'https://api.mareapp.co/api/v1'.
+   */
+  apiUrl: env.VITE_API_URL ?? '/api/v1',
 
   /** Servicios simulados mientras no exista backend. */
   useMocks: env.VITE_USE_MOCKS !== 'false',

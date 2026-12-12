@@ -23,14 +23,14 @@ export type CodigoErrorEva =
   | 'servidor';
 
 export const MENSAJE_ERROR_EVA: Record<CodigoErrorEva, string> = {
-  'no-configurada': 'Eva aún no está conectada. Cuando el equipo configure el servicio, podrás preguntarle aquí.',
-  red: 'No pude conectar con Eva. Revisa tu conexión e inténtalo de nuevo.',
+  'no-configurada': 'Casianna aún no está conectada. Cuando el equipo configure el servicio, podrás preguntarle aquí.',
+  red: 'No pude conectar con Casianna. Revisa tu conexión e inténtalo de nuevo.',
   limite: 'Has hecho muchas preguntas seguidas. Espera unos minutos y vuelve a intentarlo.',
-  ocupada: 'Eva está muy ocupada en este momento. Inténtalo de nuevo en un rato.',
-  rechazo: 'Eva no puede responder a esa pregunta. Prueba con otra sobre Cartagena.',
+  ocupada: 'Casianna está muy ocupada en este momento. Inténtalo de nuevo en un rato.',
+  rechazo: 'Casianna no puede responder a esa pregunta. Prueba con otra sobre Cartagena.',
   'peticion-invalida': 'No pude enviar esa pregunta. Escríbela de nuevo con menos texto.',
-  origen: 'Este sitio no está autorizado para hablar con Eva.',
-  servidor: 'Eva tuvo un problema al responder. Inténtalo de nuevo.',
+  origen: 'Este sitio no está autorizado para hablar con Casianna.',
+  servidor: 'Casianna tuvo un problema al responder. Inténtalo de nuevo.',
 };
 
 export class EvaError extends Error {

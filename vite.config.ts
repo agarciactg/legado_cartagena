@@ -8,11 +8,17 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  server: { 
+  server: {
     port: 5173,
-    allowedHosts: [
-      'breezy-amuck-scientist.ngrok-free.dev'
-    ]
+    allowedHosts: ['breezy-amuck-scientist.ngrok-free.dev'],
+    proxy: {
+      // Redirige /api/v1/* al backend FastAPI (docker compose up en :8000).
+      // En producción este proxy no existe: el servidor real resuelve /api/v1.
+      '/api/v1': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+    },
   },
   test: {
     environment: 'jsdom',
