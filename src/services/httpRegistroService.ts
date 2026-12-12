@@ -18,15 +18,17 @@ export class HttpRegistroService implements RegistroService {
         password: payload.personal.password,
       },
       comercial: {
-        nombre_comercial: payload.comercial.nombreNegocio,
+        nombre_negocio: payload.comercial.nombreNegocio,
+        tiempo_vendiendo: payload.comercial.tiempoVendiendo,
+        tipo_vendedor: payload.comercial.tipoVendedor,
         categoria: payload.comercial.categoria,
-        tipo_puesto: payload.ubicacion.tipoPuesto,
         descripcion: payload.comercial.descripcion,
       },
       ubicacion: {
         sector: payload.ubicacion.sector,
-        descripcion_ubicacion: payload.ubicacion.ubicacionPuesto,
+        ubicacion_puesto: payload.ubicacion.ubicacionPuesto,
         punto_referencia: payload.ubicacion.puntoReferencia,
+        tipo_puesto: payload.ubicacion.tipoPuesto,
       },
       documentos: {
         sin_carnet: payload.documentos.sinCarnet,

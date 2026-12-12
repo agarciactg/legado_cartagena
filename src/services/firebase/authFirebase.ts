@@ -26,7 +26,6 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signInWithRedirect,
   signOut,
   unlink,
@@ -290,14 +289,10 @@ export class FirebaseAuthService implements AuthService {
 
   async iniciarConProveedor(proveedor: ProveedorSocial, rolDeseado?: Rol): Promise<ResultadoAcceso> {
     if (rolDeseado) sessionStorage.setItem(CLAVE_ROL, rolDeseado);
-    return this.conBloqueo(async () => {
-      try {
-        const cred = await signInWithPopup(firebase().auth, crearProveedor(proveedor));
-        return await this.trasAccesoConProveedor(cred);
-      } catch (e) {
-        return this.manejarErrorProveedor(e, proveedor, true);
-      }
-    });
+    // Usar redirect en lugar de popup: evita el conflicto COOP con accounts.google.com.
+    sessionStorage.setItem(`${CLAVE_ROL}:proveedor`, proveedor);
+    await signInWithRedirect(firebase().auth, crearProveedor(proveedor));
+    return { tipo: 'redirigiendo' };
   }
 
   private async trasAccesoConProveedor(cred: UserCredential): Promise<ResultadoAcceso> {

@@ -14,6 +14,7 @@ import { MockRegistroService } from './mockRegistroService';
 import { HttpDocumentService } from './httpDocumentService';
 import { HttpRegistroService } from './httpRegistroService';
 import { HttpVendorDirectory } from './httpVendorDirectory';
+import { HttpAuthService } from './httpAuthService';
 import type { DocumentService, RegistroService } from './types';
 import { MockVendorDirectory, type VendorDirectoryService } from './vendorDirectory';
 import { AuthError, AuthNoConfigurada, MENSAJE_ERROR, type AuthService, type ProveedorId, type ProveedorSocial, type Rol, type Sesion } from './auth';
@@ -141,8 +142,17 @@ const ubicacionNoDisponible: VendorLocationService = {
   leerUltima: async () => null,
 };
 
-export const authService: AuthService = authConfigurada ? new AuthPerezosa() : new AuthNoConfigurada();
-export const vendorLocation: VendorLocationService = authConfigurada ? new UbicacionPerezosa() : ubicacionNoDisponible;
+// Con VITE_USE_MOCKS=false usamos el backend FastAPI para auth (sin Firebase).
+// Con Firebase configurado y mocks activos se mantiene la implementación perezosa.
+export const authService: AuthService = !appConfig.useMocks
+  ? new HttpAuthService()
+  : authConfigurada
+    ? new AuthPerezosa()
+    : new AuthNoConfigurada();
+
+export const vendorLocation: VendorLocationService = authConfigurada && appConfig.useMocks
+  ? new UbicacionPerezosa()
+  : ubicacionNoDisponible;
 export const autenticacionReal = authConfigurada;
 
 export * from './types';
