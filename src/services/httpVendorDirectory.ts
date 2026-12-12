@@ -30,6 +30,32 @@ export class HttpVendorDirectory implements VendorDirectoryService {
   }
 }
 
+/**
+ * Posición en el mapa SVG del Malecón y coordenadas GPS centrales por sector.
+ * Las claves coinciden con catalogs.ts → sectores[].value.
+ * GPS: puntos de referencia reales (OpenStreetMap / appConfig comments).
+ */
+const SECTORES: Record<string, { mapa: { x: number; y: number }; gps: { lat: number; lng: number } }> = {
+  // Claves exactas del catálogo de registro
+  'bocagrande':      { mapa: { x: 13, y: 58 }, gps: { lat: 10.3993, lng: -75.5597 } }, // Playa de Bocagrande
+  'centro-historico':{ mapa: { x: 31, y: 46 }, gps: { lat: 10.4243, lng: -75.5520 } }, // Plaza de Santo Domingo
+  'getsemani':       { mapa: { x: 46, y: 60 }, gps: { lat: 10.4215, lng: -75.5503 } }, // Plaza de la Trinidad
+  'malecon-del-mar': { mapa: { x: 67, y: 42 }, gps: { lat: 10.4350, lng: -75.5340 } }, // Malecón del Mar central
+  'la-boquilla':     { mapa: { x: 87, y: 38 }, gps: { lat: 10.4600, lng: -75.4940 } }, // La Boquilla
+  // Alias por si el backend guarda variantes sin guion
+  'centro':          { mapa: { x: 31, y: 46 }, gps: { lat: 10.4243, lng: -75.5520 } },
+  'malecon':         { mapa: { x: 67, y: 42 }, gps: { lat: 10.4350, lng: -75.5340 } },
+  'boquilla':        { mapa: { x: 87, y: 38 }, gps: { lat: 10.4600, lng: -75.4940 } },
+};
+
+function sectorAMapa(sector: string): { x: number; y: number } {
+  return SECTORES[sector.toLowerCase()]?.mapa ?? { x: 50, y: 50 };
+}
+
+function sectorAGps(sector: string): { lat: number; lng: number } | undefined {
+  return SECTORES[sector.toLowerCase()]?.gps;
+}
+
 function mapear(v: Record<string, unknown>): VendedorPublico {
   const verif = (v.verificacion ?? {}) as Record<string, unknown>;
   const ubic = (v.ubicacion ?? null) as Record<string, unknown> | null;
@@ -53,10 +79,13 @@ function mapear(v: Record<string, unknown>): VendedorPublico {
     ubicacion: ubic
       ? {
           sector: String(ubic.sector ?? ''),
-          mapa: { x: 50, y: 50 },
-          coordenadas: ubic.lat != null && ubic.lng != null
-            ? { lat: Number(ubic.lat), lng: Number(ubic.lng) }
-            : undefined,
+          mapa: sectorAMapa(String(ubic.sector ?? '')),
+          coordenadas: (() => {
+            const c = ubic.coordenadas as Record<string, unknown> | null | undefined;
+            if (c?.lat != null && c?.lng != null) return { lat: Number(c.lat), lng: Number(c.lng) };
+            // Fallback: centro del sector declarado durante el registro.
+            return sectorAGps(String(ubic.sector ?? ''));
+          })(),
           fuente: 'declarada',
         }
       : undefined,

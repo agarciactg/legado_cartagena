@@ -7,6 +7,51 @@ Formato: cada entrada indica la fecha, el commit, qué cambió, las decisiones t
 
 ---
 
+## [0.5.4] · 2026-12-12 · Endpoints de administración (aprobación de vendedores)
+
+**Commit:** pendiente.
+
+### Añadido (backend)
+- **`app/routes/admin.py`** — Rutas protegidas con header `X-Admin-Secret`:
+  - `GET /api/v1/admin/solicitudes` — Lista solicitudes, filtrable por `?estado=`.
+  - `GET /api/v1/admin/solicitudes/{numero}` — Detalle completo de una solicitud.
+  - `PATCH /api/v1/admin/solicitudes/{numero}` — Cambia estado; si es `aprobada`, crea automáticamente el documento en `vendedores`.
+- **`app/core/config.py`** — Nuevo campo `admin_secret`; función `get_settings()` con `lru_cache`.
+- **`app/repositories/solicitud_repo.py`** — Métodos `listar()` y `actualizar_estado()` con soporte a observación.
+
+---
+
+## [0.5.3] · 2026-12-12 · Auth vía backend MongoDB (sin Firebase)
+
+**Commit:** pendiente.
+
+### Añadido
+- **`src/services/httpAuthService.ts`** — `HttpAuthService`: implementa `AuthService` completo usando el backend FastAPI. Registro y login con email/contraseña vía `/api/v1/auth/registro` y `/api/v1/auth/login`. JWT guardado en `sessionStorage` (no localStorage). Social login deshabilitado temporalmente.
+
+### Cambiado
+- **`src/services/index.ts`** — Con `VITE_USE_MOCKS=false` se usa `HttpAuthService` (MongoDB) en lugar de Firebase. Firebase se mantiene como opción para mocks/desarrollo.
+- **Backend `schemas/auth.py`** — `RegistroRequest` y `TokenResponse` incluyen campo `nombre`.
+- **Backend `repositories/usuario_repo.py`** — `crear()` acepta y almacena `nombre`.
+- **Backend `routes/auth.py`** — `/registro`, `/login` y `/me` retornan `nombre`.
+
+### Decisión técnica
+Firebase + Firestore requería configuración adicional (plan, reglas de seguridad, dominio). Se implementó auth directa contra el backend propio como solución más simple para el MVP. Firebase se re-integra en fase siguiente cuando sea necesario.
+
+---
+
+## [0.5.2] · 2026-12-12 · Google OAuth: popup → redirect
+
+**Commit:** pendiente.
+
+### Cambiado
+- **`src/services/firebase/authFirebase.ts`** — `iniciarConProveedor` usa `signInWithRedirect` en lugar de `signInWithPopup`. Elimina el conflicto COOP con `accounts.google.com` que bloqueaba el popup silenciosamente. El flujo de vuelta ya existía en `procesarRedireccion()` y sigue igual.
+- Eliminado import de `signInWithPopup` (ya sin uso en el flujo de inicio de sesión).
+
+### Decisión técnica
+`signInWithPopup` falla silenciosamente cuando el navegador envía `Cross-Origin-Opener-Policy: same-origin` desde Google. El error `auth/popup-blocked` no se dispara, así que el fallback a redirect nunca se activaba. La solución es usar redirect directamente como método primario.
+
+---
+
 ## [0.5.1] · 2026-12-12 · Integración frontend ↔ backend
 
 **Commit:** pendiente.
