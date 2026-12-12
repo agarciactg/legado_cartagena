@@ -75,3 +75,17 @@ Decisiones que **no** se tomaron en el código. Cada punto está aislado en conf
 | 35 | Revisión de la ilustración de la palenquera con personas de la comunidad palenquera | `src/components/Palenquera.tsx` | Ilustración original en estilo plano. Validar que la representación sea respetuosa (vestido, ponchera, rasgos). |
 | 36 | Alcance del nombre y la imagen de marca | `appConfig`, `malecon.svg` | Generalizado a Cartagena (0.4.0). La ilustración `malecon.svg` sigue en el panel lateral del registro y el acceso. |
 
+
+## Backend FastAPI (fase 5 · iniciada 2026-12-11)
+
+| # | Pendiente | Dónde se configura | Estado actual |
+|---|---|---|---|
+| 37 | Instalar dependencias y ejecutar las pruebas del backend | `backend/` → `pip install -r requirements.txt` + `pytest` | Creado pero sin ejecutar (requiere Python 3.12 y `mongomock-motor`). |
+| 38 | Crear el archivo `.env` de desarrollo | `backend/.env` (desde `.env.example`) | Copiado manualmente; `JWT_SECRET` y `MONGO_URL` deben completarse. |
+| 39 | Levantar con Docker Compose | `backend/` → `docker compose up --build` | Dockerfile y compose listos; no probado en la máquina del equipo. |
+| 40 | OCR real de documentos | `app/routes/documentos.py → _analizar_imagen()` | Implementación mínima con Pillow (detecta tamaño). Punto de extensión documentado para Google Vision / Amazon Textract. |
+| 41 | Envío de correo para recuperar contraseña | `app/routes/auth.py → /recuperar` | El endpoint responde 202 pero no envía ningún correo. Requiere configurar `SMTP_HOST/USER/PASSWORD` en `.env` e implementar el servicio. |
+| 42 | ~~Conectar el frontend con este backend~~ | `fronted/src/services/` | **Resuelto (0.5.1):** `HttpRegistroService`, `HttpDocumentService`, `HttpVendorDirectory`. Proxy Vite `/api/v1` → `localhost:8000`. Activar con `VITE_USE_MOCKS=false`. |
+| 43 | Autorización de vendedores (flujo de revisión manual) | `app/repositories/solicitud_repo.py → actualizar_estado()` | El campo `revision_manual` se guarda pero no hay endpoint de administración para aprobar/rechazar solicitudes. |
+| 44 | Despliegue en producción | Variables de entorno, `APP_ENV=production` | Sin definir proveedor (Railway, Render, VPS). Swagger se oculta automáticamente en producción. |
+| 45 | Restricción de CORS en producción | `app/middleware/cors.py` → `FRONTEND_ORIGIN` | En desarrollo permite `localhost:5173`. En producción solo el dominio real del frontend. |

@@ -7,6 +7,72 @@ Formato: cada entrada indica la fecha, el commit, qué cambió, las decisiones t
 
 ---
 
+## [0.5.1] · 2026-12-12 · Integración frontend ↔ backend
+
+**Commit:** pendiente.
+
+### Añadido
+- **`src/services/httpRegistroService.ts`** — `RegistroService` real: `POST /api/v1/registro/solicitud` y `GET /solicitud/{numero}`. Convierte camelCase → snake_case al enviar.
+- **`src/services/httpDocumentService.ts`** — `DocumentService` real: sube con `XMLHttpRequest` (progreso real de bytes), analiza con `GET /api/v1/documentos/{id}/analizar`.
+- **`src/services/httpVendorDirectory.ts`** — `VendorDirectoryService` real: `GET /api/v1/vendedores` con filtros, por código y por id. Función `mapear()` convierte snake_case del backend a camelCase del frontend.
+
+### Cambiado
+- **`vite.config.ts`** — Proxy de desarrollo: `/api/v1` → `http://localhost:8000`. El frontend llama siempre a `/api/v1/...`; Vite redirige al backend en local sin CORS.
+- **`src/config/appConfig.ts`** — Nueva propiedad `apiUrl` (lee `VITE_API_URL`, por defecto `'/api/v1'`).
+- **`src/services/index.ts`** — `VITE_USE_MOCKS=true` → mocks; `false` → servicios HTTP reales. Eliminadas las clases `registroNoConfigurado` / `documentosNoConfigurado`.
+- **`.env.development`** — Documenta `VITE_API_URL=/api/v1` y cómo activar el backend.
+- **`.env.example`** — Sección "Backend FastAPI" con instrucciones para dev y producción.
+
+### Cómo cambiar de modo
+
+| Entorno | Configuración |
+|---|---|
+| Desarrollo con mocks (por defecto) | `VITE_USE_MOCKS=true` |
+| Desarrollo con backend local | `VITE_USE_MOCKS=false` + `docker compose up` en `backend/` |
+| Producción mismo origen | `VITE_USE_MOCKS=false`, `VITE_API_URL=/api/v1` |
+| Producción origen distinto | `VITE_USE_MOCKS=false`, `VITE_API_URL=https://api.mareapp.co/api/v1` |
+
+Para activar el backend en desarrollo, crear `.env.development.local` (ignorado por git):
+```
+VITE_USE_MOCKS=false
+```
+
+### Resuelto
+- PENDIENTES #42: frontend conectado al backend.
+
+---
+
+## [0.5.0] · 2026-12-11 · Backend FastAPI + MongoDB
+
+**Commit:** pendiente.
+
+### Añadido — carpeta `backend/`
+- **`app/main.py`** — Entrypoint FastAPI con lifespan (conecta/desconecta MongoDB), CORS y cuatro routers.
+- **`app/core/`** — Configuración pydantic-settings, funciones JWT/bcrypt, dependencias FastAPI.
+- **`app/database/`** — Cliente Motor async y creación de índices MongoDB (email único, código de vendedor, índice geoespacial).
+- **`app/schemas/`** — Schemas Pydantic v2: auth, vendedor, solicitud, documento.
+- **`app/repositories/`** — Acceso a MongoDB: usuario_repo, solicitud_repo, vendedor_repo.
+- **`app/routes/auth.py`** — `POST /api/v1/auth/registro`, `/login`, `/recuperar`; `GET /me`.
+- **`app/routes/vendedores.py`** — `GET /api/v1/vendedores`, `/codigo/{codigo}`, `/{id}`.
+- **`app/routes/registro.py`** — `POST /api/v1/registro/solicitud`; `GET /solicitud/{numero}`.
+- **`app/routes/documentos.py`** — `POST /api/v1/documentos/subir`; `GET /{id}/analizar`.
+- **`app/middleware/cors.py`** — CORS configurable; en dev añade localhost:5173/4173/3000.
+- **`Dockerfile`** + **`docker-compose.yml`** — Servicios `api` + `mongo:7.0` con healthcheck; volumen `mongo-data`; red interna.
+- **`tests/`** — `conftest.py` con fixtures async (mongomock-motor o MongoDB local), `test_auth.py` (6 pruebas), `test_vendedores.py` (4 pruebas).
+- **`pytest.ini`** — `asyncio_mode = auto`.
+
+### Correcciones al levantar (2026-12-12)
+- **`requirements.txt`** — `pymongo` bajado de `4.10.1` a `4.9.2` (motor 3.6.0 requiere `<4.10`).
+- **`requirements.txt`** — Añadido `email-validator==2.2.0` (Pydantic `EmailStr` lo requiere en tiempo de ejecución).
+- **`app/main.py`** — `crear_indices()` necesitaba recibir la instancia `db`; se le pasa `get_client()[settings.mongo_db]`.
+
+### Decisiones
+- Números de solicitud `MAR-000001` y de vendedor `MAV-0001` se generan en los repositorios.
+- Recuperación de contraseña responde `202` siempre (sin revelar si el correo existe); SMTP pendiente.
+- Análisis de documentos: validación básica con Pillow; punto de extensión documentado para OCR real.
+
+---
+
 ## [0.4.1] · 2026-12-11 · Backend Chatbase para Eva
 
 **Commit:** pendiente.

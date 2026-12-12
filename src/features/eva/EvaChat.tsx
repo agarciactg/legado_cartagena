@@ -180,11 +180,11 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
         <EvaAvatar />
         {variante === 'home' ? (
           <span className="eva-entry-body">
-            <span className="eva-entry-title">Pregúntale a Eva</span>
+            <span className="eva-entry-title">Pregúntale a Casianna</span>
             <span className="eva-entry-text">Lugares, precios y datos de Cartagena</span>
           </span>
         ) : (
-          <span className="eva-fab-text">Pregúntale a Eva</span>
+          <span className="eva-fab-text">Pregúntale a Casianna</span>
         )}
       </button>
 
@@ -195,7 +195,7 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
             <header className="eva-head">
               <EvaAvatar />
               <div className="eva-head-text">
-                <h2 id={titulo}>Eva</h2>
+                <h2 id={titulo}>Casianna</h2>
                 <p>Asistente virtual · Cartagena</p>
               </div>
               <button type="button" className="eva-cerrar" aria-label="Cerrar chat" onClick={cerrar}>
@@ -203,10 +203,10 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
               </button>
             </header>
 
-            <div ref={logRef} className="eva-log" role="log" aria-live="polite" aria-busy={enviando} aria-label="Conversación con Eva">
+            <div ref={logRef} className="eva-log" role="log" aria-live="polite" aria-busy={enviando} aria-label="Conversación con Casianna">
               <div className="eva-msg eva-msg--eva">
                 <p>
-                  ¡Hola! Soy Eva, la asistente virtual de {appConfig.appName}. Pregúntame por lugares, comida, costumbres o precios
+                  ¡Hola! Soy Casianna, la asistente virtual de {appConfig.appName}. Pregúntame por lugares, comida, costumbres o precios
                   aproximados en Cartagena.
                 </p>
                 <p className="eva-homenaje">{appConfig.eva.homenaje}</p>
@@ -215,14 +215,14 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
               {mensajes.map((m, i) =>
                 m.rol === 'eva' && !m.texto ? null : (
                   <div key={i} className={`eva-msg eva-msg--${m.rol}`}>
-                    <span className="sr-only">{m.rol === 'usuario' ? 'Tú: ' : 'Eva: '}</span>
+                    <span className="sr-only">{m.rol === 'usuario' ? 'Tú: ' : 'Casianna: '}</span>
                     <p>{renderizarTexto(m.texto)}</p>
                   </div>
                 ),
               )}
 
               {enviando && !mensajes[mensajes.length - 1]?.texto && (
-                <div className="eva-msg eva-msg--eva eva-escribiendo" aria-label="Eva está escribiendo">
+                <div className="eva-msg eva-msg--eva eva-escribiendo" aria-label="Casianna está escribiendo">
                   <i /><i /><i />
                 </div>
               )}
@@ -260,7 +260,7 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
 
             <form className="eva-form" onSubmit={alEnviar}>
               <label htmlFor={`${titulo}-entrada`} className="sr-only">
-                Escribe tu pregunta para Eva
+                Escribe tu pregunta para Casianna
               </label>
               <textarea
                 id={`${titulo}-entrada`}
@@ -268,7 +268,7 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
                 rows={1}
                 value={borrador}
                 maxLength={LIMITES_EVA.maxCaracteres}
-                placeholder={servicio.configurada ? 'Escribe tu pregunta…' : 'Eva aún no está conectada'}
+                placeholder={servicio.configurada ? 'Escribe tu pregunta…' : 'Casianna aún no está conectada'}
                 disabled={!servicio.configurada}
                 onChange={(e) => setBorrador(e.target.value)}
                 onKeyDown={alTeclear}
@@ -277,7 +277,7 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
                 <Icon name="arrowRight" />
               </button>
             </form>
-            <p className="eva-legal">Eva usa inteligencia artificial y puede equivocarse. Confirma precios y horarios en el lugar y no compartas datos personales.</p>
+            <p className="eva-legal">Casianna usa inteligencia artificial y puede equivocarse. Confirma precios y horarios en el lugar y no compartas datos personales.</p>
           </section>
         </div>,
           // En el body: así ningún contexto de apilamiento de la página queda por encima del chat.
