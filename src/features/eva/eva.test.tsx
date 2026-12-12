@@ -81,7 +81,7 @@ describe('Chat de Eva', () => {
 
     await user.click(screen.getByRole('button', { name: '¿Qué comida típica debo probar?' }));
     expect(await screen.findByText('Prueba la arepa de huevo.')).toBeInTheDocument();
-    expect(servicio.preguntar).toHaveBeenCalledWith([{ rol: 'usuario', texto: '¿Qué comida típica debo probar?' }], expect.any(Function), expect.any(AbortSignal));
+    expect(servicio.preguntar).toHaveBeenCalledWith([{ rol: 'usuario', texto: '¿Qué comida típica debo probar?' }], expect.any(Function), expect.any(AbortSignal), expect.any(String));
 
     await user.type(screen.getByLabelText('Escribe tu pregunta para Eva'), '¿Y de postre?{Enter}');
     await waitFor(() => expect(servicio.preguntar).toHaveBeenCalledTimes(2));

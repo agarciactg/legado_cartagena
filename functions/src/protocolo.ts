@@ -42,7 +42,7 @@ export interface MensajeClaude {
   content: string;
 }
 
-export type Validacion = { ok: true; mensajes: MensajeClaude[] } | { ok: false };
+export type Validacion = { ok: true; mensajes: MensajeClaude[]; sessionId?: string } | { ok: false };
 
 /** Valida el historial: alterna usuario/Eva, empieza y termina en el usuario, sin textos vacíos ni enormes. */
 export function validarPeticion(cuerpo: unknown): Validacion {
@@ -62,7 +62,11 @@ export function validarPeticion(cuerpo: unknown): Validacion {
     mensajes.push({ role: m.rol === 'usuario' ? 'user' : 'assistant', content: texto });
   }
   if (mensajes[mensajes.length - 1].role !== 'user') return { ok: false };
-  return { ok: true, mensajes };
+  // sessionId opcional: identifica la sesión para mantener contexto en backends como Chatbase.
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const rawSession = (cuerpo as { sessionId?: unknown }).sessionId;
+  const sessionId = typeof rawSession === 'string' && UUID_RE.test(rawSession.trim()) ? rawSession.trim() : undefined;
+  return { ok: true, mensajes, sessionId };
 }
 
 /** Orígenes permitidos: los de desarrollo local más los configurados en EVA_ORIGENES (separados por comas). */

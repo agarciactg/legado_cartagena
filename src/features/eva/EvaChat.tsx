@@ -12,6 +12,24 @@ import { Icon } from '@/components/Icon';
 import { EvaAvatar } from '@/components/Palenquera';
 import { EvaError, evaService, LIMITES_EVA, MENSAJE_ERROR_EVA, type CodigoErrorEva, type EvaService, type MensajeEva } from '@/services/eva';
 
+
+/** Convierte el markdown simple del bot (negritas, saltos de línea) en nodos React. */
+function renderizarTexto(texto: string): React.ReactNode[] {
+  const nodos: React.ReactNode[] = [];
+  const partes = texto.split(/(\*\*[^*]+\*\*)/g);
+  partes.forEach((parte, i) => {
+    if (parte.startsWith('**') && parte.endsWith('**')) {
+      nodos.push(<strong key={`b${i}`}>{parte.slice(2, -2)}</strong>);
+    } else {
+      parte.split('\n').forEach((linea, j, _arr) => {
+        if (j > 0) nodos.push(<br key={`br${i}-${j}`} />);
+        if (linea) nodos.push(linea);
+      });
+    }
+  });
+  return nodos;
+}
+
 const SUGERENCIAS = [
   '¿Qué comida típica debo probar?',
   '¿Cuánto suele costar una cocada?',
@@ -38,6 +56,7 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
   const entradaRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const sessionIdRef = useRef(crypto.randomUUID());
   const titulo = useId();
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -91,6 +110,7 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
             return copia;
           }),
         control.signal,
+        sessionIdRef.current,
       );
       setCortado(fin.cortado);
     } catch (e) {
@@ -196,7 +216,7 @@ export function EvaChat({ variante = 'flotante', servicio = evaService }: EvaCha
                 m.rol === 'eva' && !m.texto ? null : (
                   <div key={i} className={`eva-msg eva-msg--${m.rol}`}>
                     <span className="sr-only">{m.rol === 'usuario' ? 'Tú: ' : 'Eva: '}</span>
-                    <p>{m.texto}</p>
+                    <p>{renderizarTexto(m.texto)}</p>
                   </div>
                 ),
               )}

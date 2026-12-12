@@ -7,6 +7,46 @@ Formato: cada entrada indica la fecha, el commit, qué cambió, las decisiones t
 
 ---
 
+## [0.4.1] · 2026-12-11 · Backend Chatbase para Eva
+
+**Commit:** pendiente.
+
+### Añadido
+- **`functions/src/chatbase.ts`** — Servicio Chatbase independiente y testeable:
+  - Generador async `consultarChatbase()` que adapta el streaming SSE de Chatbase (`text-delta`) al formato NDJSON interno de Eva.
+  - `leerConfigChatbase()` lee las variables de entorno `CHATBASE_BOT_ID`, `CHATBASE_ORIGIN`, `CHATBASE_REFERER` (y la opcional `CHATBASE_URL`).
+  - Soporte de `AbortSignal` para cancelar la petición si el cliente cierra el chat.
+  - Envía el historial completo: el último mensaje como `message` y los anteriores como `clientInitialMessages`.
+  - Sin dependencias de Firebase: módulo puro, testeable de forma aislada.
+- **`functions/src/chatbase.test.ts`** — 14 tests unitarios (cero peticiones reales):
+  - Streaming correcto con eventos `text-delta` y terminación `[DONE]`.
+  - Envío del historial y de los headers `Origin`/`Referer` configurados.
+  - Errores HTTP (401 → `no-configurada`, 403 → `no-configurada`, 429 → `ocupada`, 5xx → `servidor`).
+  - Error de red → `servidor`; líneas SSE malformadas → se ignoran; cancelación por AbortSignal → `null`.
+
+### Cambiado
+- **`functions/src/index.ts`** — Selección automática de backend:
+  - Si `CHATBASE_BOT_ID` está configurado → usa Chatbase (prioritario).
+  - Si no → usa Claude (comportamiento existente, intacto).
+  - `iniciar()` y el estado `iniciado` se comparten entre ambos backends.
+  - `AbortController` conectado a `res.on('close')` para cancelar el stream de Chatbase si el cliente desconecta.
+- **`functions/.env.example`** — Documenta las cuatro variables de Chatbase.
+
+### Configuración para activar Chatbase
+En `functions/.env` (nunca en git):
+```
+CHATBASE_BOT_ID=<id del bot en Chatbase>
+CHATBASE_ORIGIN=<dominio autorizado en el bot>
+CHATBASE_REFERER=<URL de la página embed>
+```
+Si estas variables están vacías o ausentes, Eva sigue usando Claude.
+
+### Pruebas
+- `npx vitest run`: **69/69** pasan.
+- `npm --prefix functions run build`: TypeScript sin errores.
+
+---
+
 ## [0.4.0] · 2026-12-11 · Cartagena, portada de una pantalla con palenquera y chat Eva
 
 **Commit:** pendiente.

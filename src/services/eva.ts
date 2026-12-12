@@ -43,7 +43,7 @@ export class EvaError extends Error {
 export interface EvaService {
   readonly configurada: boolean;
   /** Envía el historial (que termina en la pregunta del usuario) y entrega la respuesta por fragmentos. */
-  preguntar(historial: MensajeEva[], alRecibir: (fragmento: string) => void, signal?: AbortSignal): Promise<{ cortado: boolean }>;
+  preguntar(historial: MensajeEva[], alRecibir: (fragmento: string) => void, signal?: AbortSignal, sessionId?: string): Promise<{ cortado: boolean }>;
 }
 
 export const LIMITES_EVA = {
@@ -66,13 +66,13 @@ export class EvaHttp implements EvaService {
   readonly configurada = true;
   constructor(private readonly url: string, private readonly fetcher: typeof fetch = (...a) => fetch(...a)) {}
 
-  async preguntar(historial: MensajeEva[], alRecibir: (f: string) => void, signal?: AbortSignal) {
+  async preguntar(historial: MensajeEva[], alRecibir: (f: string) => void, signal?: AbortSignal, sessionId?: string) {
     let res: Response;
     try {
       res = await this.fetcher(this.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mensajes: recortarHistorial(historial) }),
+        body: JSON.stringify({ mensajes: recortarHistorial(historial), sessionId }),
         signal,
       });
     } catch (e) {
