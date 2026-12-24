@@ -133,3 +133,14 @@ El cliente nunca marca un carnet como verificado. Estados: `imagen_cargada` → 
   6. Recomendado: activa App Check (PENDIENTES #33) y define un límite de gasto en la consola de Claude.
 - **Otro proveedor:** el chat solo depende del protocolo de `functions/src/protocolo.ts`. Para usar un bot propio (por ejemplo, una cuenta de Chatbase **propia**), basta con cambiar la llamada dentro de la función, sin tocar el frontend.
 
+<img width="1884" height="963" alt="image" src="https://github.com/user-attachments/assets/7dec5c28-5836-4ee2-85b3-6a72e4c515a2" />
+
+<img width="1884" height="963" alt="image" src="https://github.com/user-attachments/assets/4b040f72-e869-4148-ac47-11163aa75827" />
+
+<img width="1884" height="963" alt="image" src="https://github.com/user-attachments/assets/c932da3f-6220-4624-beb5-e0adbf7a15c8" />
+
+<img width="1884" height="963" alt="image" src="https://github.com/user-attachments/assets/366c2e40-0cfd-4b66-97e2-2a757fc8fa01" />
+
+<img width="1884" height="963" alt="image" src="https://github.com/user-attachments/assets/379f0850-e897-4eb3-9ffd-45025c211e25" />
+
+<img width="1884" height="963" alt="image" src="https://github.com/user-attachments/assets/88ef613b-1baa-4f4a-98df-c3cd563277a9" />
